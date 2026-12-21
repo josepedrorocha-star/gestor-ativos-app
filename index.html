@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Gestor de Ativos & Portefólio Pro · v87 online</title>
+<title>Gestor de Ativos & Portefólio Pro · v88 online</title>
 <meta http-equiv="Content-Security-Policy" content="base-uri 'none'; object-src 'none'">
 <script src="https://cdn.jsdelivr.net/npm/firebase@13.5.1/firebase-app-compat.js" integrity="sha384-+qAK62g9QN3/svEPVxD7iHwif8nebCQV1sf/iTpd2MAi6+M44jT/dtvLhVKmWuwg" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/firebase@13.5.1/firebase-auth-compat.js" integrity="sha384-K+SxO5bp1Ly6lZn4IFTEJfX5qYj0HF1mKtpUWL7YolF8aUpkBaOIiYnzqd8CGtcT" crossorigin="anonymous"></script>
@@ -143,7 +143,7 @@ header.hdr{background:rgba(11,17,32,.85);backdrop-filter:blur(14px);-webkit-back
 <header class="hdr sticky top-0 z-50" style="top:env(safe-area-inset-top,0px)">
  <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
   <div class="flex items-center gap-3"><div class="text-2xl text-emerald-400">📈</div>
-   <div><h1 class="font-bold text-lg leading-tight">Gestor de Ativos <span class="text-emerald-400">PRO</span><span id="accTag" class="acc-tag"></span></h1><p class="text-xs text-slate-400">DCA: <span id="mdTxt">—</span> · projeção a <span id="hzn">30</span> anos</p></div></div>
+   <div><h1 class="font-bold text-lg leading-tight">Gestor de Ativos <span class="text-emerald-400">PRO</span><span id="accTag" class="acc-tag"></span></h1><p class="text-xs text-slate-400">DCA: <span id="mdTxt">—</span> · projeção <span id="hzn">a 30 anos</span></p></div></div>
   <div class="flex items-center gap-3 text-sm">
    <span id="clock" class="text-slate-300"></span>
    <span class="text-emerald-400"><span class="pulse">●</span> Atualização em <b id="cd">60</b>s</span>
@@ -245,12 +245,14 @@ header.hdr{background:rgba(11,17,32,.85);backdrop-filter:blur(14px);-webkit-back
   <section class="card" data-sec="proj">
   <h2 class="text-xl font-bold mb-3 sec-h">Projeção</h2>
   <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-3">
-   <div><label>Horizonte (anos)</label><input type="number" id="py" min="1" max="60"></div>
+   <div><label for="pjSt">Início dos investimentos</label><input type="date" id="pjSt"></div>
+   <div><label for="py">Horizonte (anos desde o início)</label><input type="number" id="py" min="1" max="60"></div>
    <div><label>Modo da taxa</label><div class="flex gap-3 text-sm py-1"><label class="text-slate-200"><input type="radio" name="pm" value="auto"> Automática</label><label class="text-slate-200"><input type="radio" name="pm" value="manual"> Manual</label></div></div>
    <div><label>Taxa manual (% a.a.)</label><input type="number" id="pr" step="0.1"></div>
    <div><label>Cenários ± (p.p.)</label><input type="number" id="ps" step="0.5" min="0"></div>
    <div><label>Inflação (% a.a.)</label><input type="number" id="pi" step="0.1" min="0"></div>
   </div>
+  <p id="pstInfo" class="text-sm text-slate-300 mb-1"></p>
   <p id="rateInfo" class="text-sm text-slate-300 mb-2"></p>
   <details class="text-xs text-slate-400 mb-3"><summary class="cursor-pointer">Taxas-base por classe e detalhe por ativo</summary>
    <div id="priors" class="grid grid-cols-2 sm:grid-cols-4 gap-2 my-2"></div><div id="mutab" class="space-y-1"></div></details>
@@ -386,7 +388,7 @@ header.hdr{background:rgba(11,17,32,.85);backdrop-filter:blur(14px);-webkit-back
 </dialog>
 
 <script>
-const VER='v87';
+const VER='v88';
 const $=id=>document.getElementById(id);
 const eur=n=>new Intl.NumberFormat('pt-PT',{style:'currency',currency:'EUR'}).format(n||0);
 const nf=(n,d=2)=>n==null||isNaN(n)?'—':n.toLocaleString('pt-PT',{minimumFractionDigits:d,maximumFractionDigits:d});
@@ -405,7 +407,7 @@ const A0=[['Bitcoin','Cripto','Pionex','BINANCE:BTCEUR',0,6,'binance','BTCEUR'],
 ['Core MSCI EM IMI ETF','ETF','XTB','XETR:IS3N',0,7,'onvista','IS3N.DE',30],
 ['MSCI World Small Cap ETF','ETF','XTB','XETR:IUSN',0,7,'onvista','IUSN.DE',20]];
 const DEF=()=>({version:6,ui:{},dcaMode:'reb',dca:300,ca:{base:2.35,baseE:3.35,auto:true,eu:null,euM:'',items:[]},settings:{priceEverySec:60,historyEveryMin:360,saveKey:true},
- proj:{mode:'auto',manualRate:7.5,years:30,priors:{ETF:7,Commodity:3.5,Cripto:8,ETN:8,Ação:7},spread:2,infl:2},
+ proj:{mode:'auto',manualRate:7.5,years:30,start:'',priors:{ETF:7,Commodity:3.5,Cripto:8,ETN:8,Ação:7},spread:2,infl:2},
  wd:{start:new Date().getFullYear()+20,mode:'real',pct:4,tax:28,reserve:0,noCrypto:true,noOff:false},
  ai:{gem:'gemini-3.8-flash',eur:false},hist:[],
  assets:A0.map(([n,t,p,s,fixed,fb,prov,sym,w])=>({n,t,p,s,inv:0,el:true,fb,w:w||0,ter:null,src:{prov,sym},man:{rsi:0,sig:0,f:0},rsi:50,sig:'NEUTRO',f:fb})),
@@ -622,7 +624,7 @@ function build(){
   <label>Taxa anual (%)</label><input type="number" min="0" step="0.1" value="${s.rate}" data-i="${i}" data-k="rate" id="sr${i}">
   <p class="text-sm mt-2 text-slate-400">Juro estimado por ano: <b id="int${i}" class="text-emerald-400"></b></p></div>`).join('');caBuild();
  $('priors').innerHTML=Object.keys(S.proj.priors).map(k=>`<div><label>${k} (%)</label><input type="number" step="0.5" data-p="${k}" id="pp${k}" value="${S.proj.priors[k]}"></div>`).join('');
- $('py').value=S.proj.years;$('pi').value=S.proj.infl;$('pr').value=S.proj.manualRate;$('ps').value=S.proj.spread;
+ $('py').value=S.proj.years;$('pjSt').value=S.proj.start||'';$('pjSt').max=caF(new Date());$('pi').value=S.proj.infl;$('pr').value=S.proj.manualRate;$('ps').value=S.proj.spread;
  document.querySelectorAll('[name=pm]').forEach(r=>r.checked=r.value===S.proj.mode);
  fixLabels();upd()}
 const CA_CFG={F:{cap:2.5,yrs:15,prem:y=>y<2?0:y<=5?.25:y<=9?.5:y<=11?1:y<=13?1.5:1.75},E:{cap:3.5,yrs:10,prem:y=>y<2?0:y<=5?.5:1}},caS=x=>x&&x.s==='E'?'E':'F',caB=s=>s==='E'?S.ca.baseE:S.ca.base,
@@ -710,7 +712,7 @@ function upd0(){compute();viUI();caUI();const now=Date.now(),FGC=fgS(FG.c,'Cript
  const vt=((document.querySelector('.tabp:not([hidden])')||{}).dataset||{}).tab||'resumo';
  if(vt==='resumo')histUI();if(vt==='dca')try{dcaBoth()}catch(e){console.error(e)}banners();try{kpiUI()}catch(e){console.error(e)}if(vt==='futuro'||vt==='ia'||!PJ)projection();if(vt==='futuro')wdUI();if(vt==='dca')charts();newsUI();if(vt==='ideias')sugUI();
  const used=[...new Set(S.assets.map(a=>a.src.prov))],ok=Math.max(...Object.values(P).map(x=>x.ok));
- $('hzn').textContent=S.proj.years;{const m=$('mdTxt');if(m)m.textContent=MODEN[S.dcaMode]||'—'}$('ft').textContent=`Fontes: ${used.join(', ')} · última atualização bem-sucedida: ${ok?hh(ok):'—'}`;dirtyUI()}
+ {const t=pjT();$('hzn').textContent=t.st?'até '+mA(t.end):'a '+S.proj.years+' anos'}{const m=$('mdTxt');if(m)m.textContent=MODEN[S.dcaMode]||'—'}$('ft').textContent=`Fontes: ${used.join(', ')} · última atualização bem-sucedida: ${ok?hh(ok):'—'}`;dirtyUI()}
 /* v60: números rápidos do Resumo e aviso do registo mensal da evolução */
 function kpiUI(){const k=$('kpi');if(!k)return;const v=histVals(),g=v.a-v.i,H=(S.hist||[]).filter(x=>x&&x.d),td=caF(new Date()),
  prev=H.filter(x=>x.d<td).pop()||null,dd=prev?v.t-prev.t:null,sg=x=>(x>=0?'+':'−')+eur(Math.abs(x)),cl=x=>x>=0?'up':'down',bd=($('bestDay')||{}).textContent||'—';
@@ -734,7 +736,18 @@ function banners(){
  else{const k=S.assets.filter(a=>a.e.sig==='COMPRA'&&a.e.f>=7).sort((x,y)=>x.e.rsi-y.e.rsi)[0],el=S.assets.filter(a=>a.el&&a.i),m=el.length?el.reduce((s,a)=>s-a.i.dist,0)/el.length:null;
   b.className='rounded-2xl p-5 border-2 border-slate-600 bg-slate-800';
   b.innerHTML=`<p class="text-xs font-bold tracking-widest text-slate-400">🔥 REFORÇO ALÉM DO DCA</p><p class="text-2xl font-extrabold text-white mt-2">Nenhum ativo em zona de reforço</p><p class="text-sm text-slate-300 mt-1">Critério: RSI ≤ 30, sinal COMPRA e fundamental ≥ 7.${k?` Mais próximo: ${esc(k.n)} (RSI ${nf(k.e.rsi,1)}).`:''}</p>${m!=null?`<p class="text-xs text-slate-400 mt-2">Ativos elegíveis, em média, a ${nf(m*100,1)} % do máximo: manter o DCA normal.</p>`:''}`}}
-function projection(){const pj=S.proj,ys=Math.max(+pj.years||30,1),inv=S.assets.filter(a=>a.inv>0),el=S.assets.filter(a=>a.el);
+/* v88: o horizonte conta desde o início dos investimentos (campo da Projeção; se vazio, a data mais antiga dos ativos; sem nenhuma, hoje).
+   Os cálculos partem dos valores de hoje e vão até ao fim do horizonte (início + anos). T.pts = anos a partir de hoje de cada ponto. */
+const MESES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'],mA=d=>MESES[d.getMonth()]+' '+d.getFullYear();
+function pjT(){const ys=Math.max(+S.proj.years||30,1),td=caF(new Date()),ad=S.assets.map(a=>a.start).filter(x=>x&&x<=td).sort();
+ const st=S.proj.start||ad[0]||'',auto=!S.proj.start&&!!st,d0=st?caD(st):new Date(),now=new Date(),
+  el=st?Math.max((now-d0)/31556952000,0):0,rem=Math.max(ys-el,0),end=new Date(d0);end.setFullYear(end.getFullYear()+ys);
+ /* pontos: hoje e depois cada aniversário da data de início até ao fim do horizonte */
+ const f=rem-Math.floor(rem),pts=[0];if(f>.02)pts.push(f);for(let t=f+1;t<=rem+1e-9;t++)pts.push(Math.min(t,rem));if(pts.length<2)pts.push(rem);
+ const lab=pts.map((t,k)=>{if(!k)return'hoje';if(!st)return String(now.getFullYear()+Math.round(t));const d=new Date(end);d.setMonth(d.getMonth()-Math.round((rem-t)*12));return mA(d)});
+ return{ys,st,auto,el,rem,end,pts,lab,last:pts.length-1}}
+const dur=y=>{const m=Math.round(y*12),a=Math.floor(m/12),r=m%12;return(a?a+(a===1?' ano':' anos'):'')+(a&&r?' e ':'')+(r?r+(r===1?' mês':' meses'):'')||'menos de 1 mês'};
+function projection(){const pj=S.proj,TT=pjT(),ys=TT.last,rem=TT.rem,inv=S.assets.filter(a=>a.inv>0),el=S.assets.filter(a=>a.el);
  const M=S.assets.map(mu),sw=inv.reduce((s,a)=>s+a.inv,0);
  const sug=sw?inv.reduce((s,a)=>s+a.inv*M[S.assets.indexOf(a)].m,0)/sw:(el.length?el.reduce((s,a)=>s+M[S.assets.indexOf(a)].pr,0)/el.length:7);
  const rate=pj.mode==='manual'?+pj.manualRate||0:sug;
@@ -743,13 +756,14 @@ function projection(){const pj=S.proj,ys=Math.max(+pj.years||30,1),inv=S.assets.
  const ts=S.savings.reduce((s,a)=>s+a.bal,0),ta=S.assets.reduce((s,a)=>s+val(a),0),sr=ts?S.savings.reduce((s,x)=>s+x.bal*x.rate,0)/ts/100:0,sp=+pj.spread||0;
  const L=[],A=[],C=[],T=[],Lo=[],Hi=[],I=[];
  const am=new Map(plan().out.map(o=>[o.a,o.amt]));PJ={M,rate,am,ts,sr};const pf=(d,y)=>S.assets.reduce((s,a,i)=>s+fv(val(a),am.get(a)||0,Math.max((pj.mode==='manual'?rate:M[i].m)+d,0)/100,y),0);
- for(let y=0;y<=ys;y++){L.push(y);const c=fv(ts,0,sr,y);const a0=pf(0,y);A.push(Math.round(a0));C.push(Math.round(c));T.push(A[y]+C[y]);I.push(Math.round(a0+fv(0,ts*sr/12,rate/100,y)+ts));Lo.push(Math.round(pf(-sp,y)+c));Hi.push(Math.round(pf(sp,y)+c))}
- Object.assign(PJ,{T,Lo,Hi,ys});{const md=[...am.values()].reduce((t,v)=>t+v,0),h=ta+ts,fu=md*12*ys,tt=h+fu;
- $('finInv').innerHTML=`💶 <b>Valor investido para chegar a esta projeção: ${eur(tt)}</b> — ${eur(h)} que já tens hoje (ativos e poupanças) + ${eur(md)}/mês de DCA durante ${ys} ${ys===1?'ano':'anos'} (${eur(fu)}). Ganho estimado no cenário base: <b class="text-amber-400">${eur(T[ys]-tt)}</b>.`+(md+.005<S.dca?` <span class="text-amber-400">⚠ Só ${eur(md)} dos ${eur(S.dca)}/mês do DCA estão atribuídos a ativos.</span>`:'')}$('fin').innerHTML=[['Pessimista',Lo,'#94a3b8'],['Base',T,'#fbbf24'],['Otimista',Hi,'#10b981']].map(([n,d,c])=>`<div class="bg-slate-900 rounded-xl p-2"><p class="text-xs text-slate-400">${n}</p><p class="font-semibold" style="color:${c}">${eur(d[ys])}</p></div>`).join('');
- $('intNote').textContent=`Reinvestindo só os juros das poupanças (${eur(ts*sr/12)}/mês, sem tocar no capital): ${eur(I[ys])} em ${ys} anos, contra ${eur(T[ys])} no cenário base. Em euros de hoje (inflação ${nf(+pj.infl||0,1)} %): ${eur(T[ys]/Math.pow(1+(+pj.infl||0)/100,ys))}.`;if(!ts)$('intNote').textContent=`Valor base em euros de hoje (inflação ${nf(+pj.infl||0,1)} %): ${eur(T[ys]/Math.pow(1+(+pj.infl||0)/100,ys))}.`;const ds=[['Portefólio Ativos',A,'#10b981'],['Certificados / Poupanças',C,'#38bdf8'],['Total Património',T,'#fbbf24'],['Total – pessimista',Lo,'#94a3b8',1],['Total – otimista',Hi,'#34d399',1],['Total + juros reinvestidos',I,'#f472b6',1]].map(d=>({label:d[0],data:d[1],borderColor:d[2],backgroundColor:d[2],tension:.3,pointRadius:0,borderWidth:2,borderDash:d[3]?[6,4]:[]}));
+ $('pstInfo').innerHTML=TT.st?`📅 Início dos investimentos: <b>${hDate(TT.st)}</b>${TT.auto?' <span class="text-slate-400">(data mais antiga dos ativos; podes escolher outra)</span>':''} · já passaram ${dur(TT.el)} · fim do horizonte de ${TT.ys} anos: <b>${mA(TT.end)}</b>`+(rem>0?` (faltam ${dur(rem)})`:` <span class="text-amber-400">⚠ o horizonte já terminou: aumenta os anos.</span>`):'📅 Sem data de início: a projeção conta a partir de hoje. Escolhe a data em que começaste a investir.';
+ for(let k=0;k<TT.pts.length;k++){const y=TT.pts[k];L.push(TT.lab[k]);const c=fv(ts,0,sr,y);const a0=pf(0,y);A.push(Math.round(a0));C.push(Math.round(c));T.push(A[k]+C[k]);I.push(Math.round(a0+fv(0,ts*sr/12,rate/100,y)+ts));Lo.push(Math.round(pf(-sp,y)+c));Hi.push(Math.round(pf(sp,y)+c))}
+ Object.assign(PJ,{T,Lo,Hi,ys,rem});{const md=[...am.values()].reduce((t,v)=>t+v,0),h=ta+ts,fu=md*12*rem,tt=h+fu,iv=S.assets.reduce((s,a)=>s+(+a.inv||0),0);
+ $('finInv').innerHTML=`💶 <b>Valor investido para chegar a esta projeção: ${eur(tt)}</b> — ${eur(h)} que já tens hoje (ativos e poupanças${TT.st?`; nos ativos investiste ${eur(iv)} desde ${hDate(TT.st)}`:''}) + ${eur(md)}/mês de DCA durante ${dur(rem)}, até ${mA(TT.end)} (${eur(fu)}). Ganho estimado no cenário base: <b class="text-amber-400">${eur(T[ys]-tt)}</b>.`+(md+.005<S.dca?` <span class="text-amber-400">⚠ Só ${eur(md)} dos ${eur(S.dca)}/mês do DCA estão atribuídos a ativos.</span>`:'')}$('fin').innerHTML=[['Pessimista',Lo,'#94a3b8'],['Base',T,'#fbbf24'],['Otimista',Hi,'#10b981']].map(([n,d,c])=>`<div class="bg-slate-900 rounded-xl p-2"><p class="text-xs text-slate-400">${n}</p><p class="font-semibold" style="color:${c}">${eur(d[ys])}</p></div>`).join('');
+ $('intNote').textContent=`Reinvestindo só os juros das poupanças (${eur(ts*sr/12)}/mês, sem tocar no capital): ${eur(I[ys])} em ${mA(TT.end)}, contra ${eur(T[ys])} no cenário base. Em euros de hoje (inflação ${nf(+pj.infl||0,1)} %): ${eur(T[ys]/Math.pow(1+(+pj.infl||0)/100,rem))}.`;if(!ts)$('intNote').textContent=`Valor base em ${mA(TT.end)}, em euros de hoje (inflação ${nf(+pj.infl||0,1)} %): ${eur(T[ys]/Math.pow(1+(+pj.infl||0)/100,rem))}.`;const ds=[['Portefólio Ativos',A,'#10b981'],['Certificados / Poupanças',C,'#38bdf8'],['Total Património',T,'#fbbf24'],['Total – pessimista',Lo,'#94a3b8',1],['Total – otimista',Hi,'#34d399',1],['Total + juros reinvestidos',I,'#f472b6',1]].map(d=>({label:d[0],data:d[1],borderColor:d[2],backgroundColor:d[2],tension:.3,pointRadius:0,borderWidth:2,borderDash:d[3]?[6,4]:[]}));
  if(chart){chart.data.labels=L;chart.data.datasets=ds;chart.update('none')}
  else if(window.Chart)chart=new Chart($('chart'),{type:'line',data:{labels:L,datasets:ds},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
-  scales:{x:{title:{display:true,text:'Anos',color:'#94a3b8'},ticks:{color:'#94a3b8'},grid:{color:'#334155'}},y:{ticks:{color:'#94a3b8',callback:v=>eur(v)},grid:{color:'#334155'}}},
+  scales:{x:{title:{display:true,text:'Ano',color:'#94a3b8'},ticks:{color:'#94a3b8'},grid:{color:'#334155'}},y:{ticks:{color:'#94a3b8',callback:v=>eur(v)},grid:{color:'#334155'}}},
   plugins:{legend:{labels:{color:'#e2e8f0'}},tooltip:{callbacks:{label:c=>c.dataset.label+': '+eur(c.parsed.y)}}}}})}
 
 /* Evolução da carteira: registos manuais (S.hist), gravados no JSON */
@@ -872,17 +886,17 @@ function ch(id,type,labels,datasets,scales){const o={responsive:true,maintainAsp
  if(scales){o.scales=scales;o.interaction={mode:'index',intersect:false}}
  if(CH[id]){CH[id].data.labels=labels;CH[id].data.datasets=datasets;CH[id].update('none')}else if(window.Chart)CH[id]=new Chart($(id),{type,data:{labels,datasets},options:o})}
 function charts(){
-const p=plan(),ys=Math.max(+S.proj.years||30,1),ts=S.savings.reduce((s,a)=>s+a.bal,0),sr=ts?S.savings.reduce((s,x)=>s+x.bal*x.rate,0)/ts/100:0,
+const p=plan(),TT=pjT(),ys=TT.last,ts=S.savings.reduce((s,a)=>s+a.bal,0),sr=ts?S.savings.reduce((s,x)=>s+x.bal*x.rate,0)/ts/100:0,
  amt=new Map(p.out.map(o=>[o.a,o.amt])),M=S.assets.map(mu),rt=i=>(S.proj.mode==='manual'?+S.proj.manualRate||0:M[i].m)/100,
  dn=d=>[{data:d,backgroundColor:BC,borderColor:'#1e293b'}],now=Array(7).fill(0),rows=[];
  ch('cDca','doughnut',p.out.map(o=>o.a.n+' · '+o.a.p),dn(p.out.map(o=>+o.amt.toFixed(2))));
  S.assets.forEach(a=>now[blk(a)]+=val(a));now[6]=ts;
- for(let y=0;y<=ys;y++){const r=Array(7).fill(0);S.assets.forEach((a,i)=>r[blk(a)]+=fv(val(a),amt.get(a)||0,rt(i),y));r[6]=fv(ts,0,sr,y);rows.push(r.map(Math.round))}
- ch('cNow','doughnut',BL,dn(now));ch('cEnd','doughnut',BL,dn(rows[ys]));$('cEndT').textContent=`Alocação projetada em ${ys} anos`;
- ch('cEvo','line',rows.map((_,y)=>y),BL.map((n,k)=>({label:n,data:rows.map(r=>r[k]),borderColor:BC[k],backgroundColor:BC[k]+'aa',fill:true,pointRadius:0,borderWidth:1,tension:.3})),
-  {x:{title:{display:true,text:'Anos',color:'#94a3b8'},ticks:{color:'#94a3b8'},grid:{color:'#334155'}},y:{stacked:true,ticks:{color:'#94a3b8',callback:v=>eur(v)},grid:{color:'#334155'}}});
+ TT.pts.forEach(y=>{const r=Array(7).fill(0);S.assets.forEach((a,i)=>r[blk(a)]+=fv(val(a),amt.get(a)||0,rt(i),y));r[6]=fv(ts,0,sr,y);rows.push(r.map(Math.round))});
+ ch('cNow','doughnut',BL,dn(now));ch('cEnd','doughnut',BL,dn(rows[ys]));$('cEndT').textContent=`Alocação projetada em ${mA(TT.end)}`;
+ ch('cEvo','line',TT.lab,BL.map((n,k)=>({label:n,data:rows.map(r=>r[k]),borderColor:BC[k],backgroundColor:BC[k]+'aa',fill:true,pointRadius:0,borderWidth:1,tension:.3})),
+  {x:{title:{display:true,text:'Ano',color:'#94a3b8'},ticks:{color:'#94a3b8'},grid:{color:'#334155'}},y:{stacked:true,ticks:{color:'#94a3b8',callback:v=>eur(v)},grid:{color:'#334155'}}});
  const sh=r=>{const e=r[0]+r[1]+r[2]+r[3];return e?r[3]/e*100:0},tt=r=>r.reduce((a,b)=>a+b,0)||1,e=rows[ys];
- $('cNote').textContent=`Tecnologia: ${nf(sh(now),0)} % das ações hoje → ${nf(sh(e),0)} % em ${ys} anos. Poupanças: ${nf(now[6]/tt(now)*100,0)} % do património hoje → ${nf(e[6]/tt(e)*100,0)} %. Cada ativo cresce à sua taxa (a do modo escolhido) e o DCA entra segundo a divisão acima.`}
+ $('cNote').textContent=`Tecnologia: ${nf(sh(now),0)} % das ações hoje → ${nf(sh(e),0)} % em ${mA(TT.end)}. Poupanças: ${nf(now[6]/tt(now)*100,0)} % do património hoje → ${nf(e[6]/tt(e)*100,0)} %. Cada ativo cresce à sua taxa (a do modo escolhido) e o DCA entra segundo a divisão acima.`}
 
 
 /* Sentimento */
@@ -1016,7 +1030,7 @@ function aiFacts(){
    vol_anual_pct:i?r1(i.vol*100):null,queda_max_1a_pct:i?r1(i.dd*100):null,dist_max_52sem_pct:i?r1(i.dist*100):null,cagr_pct:i&&i.cagr!=null?r1(i.cagr*100):null,ytd_pct:i&&i.ytd!=null?r1(i.ytd*100):null,
    tendencia_vs_ema200_pct:i&&i.tr!=null?r1(i.tr*100):null,taxa_modelo_pct:r1(mu(a).m),dca_pct:S.dca&&o?r1(o.amt/S.dca*100):0,...(eu?{valor_eur:Math.round(val(a))}:{})}});
  const pa=PJ&&PJ.T?{multiplo_pessimista:m2(PJ.Lo[PJ.ys]/(tot||1)),multiplo_base:m2(PJ.T[PJ.ys]/(tot||1)),multiplo_otimista:m2(PJ.Hi[PJ.ys]/(tot||1)),...(eu?{pessimista_eur:Math.round(PJ.Lo[PJ.ys]),base_eur:Math.round(PJ.T[PJ.ys]),otimista_eur:Math.round(PJ.Hi[PJ.ys])}:{})}:null;
- return{data:new Date().toISOString().slice(0,10),horizonte_anos:pj.years,inflacao_pct:pj.infl,taxa_usada_pct:PJ?r1(PJ.rate):null,taxa_modo:pj.mode==='manual'?'manual':'analise',spread_cenarios_pp:pj.spread,
+ return{data:new Date().toISOString().slice(0,10),horizonte_anos:pj.years,...(pjT().st?{inicio_investimentos:pjT().st}:{}),anos_ate_fim_horizonte:r1(pjT().rem),inflacao_pct:pj.infl,taxa_usada_pct:PJ?r1(PJ.rate):null,taxa_modo:pj.mode==='manual'?'manual':'analise',spread_cenarios_pp:pj.spread,
   carteira:{poupancas_pct_patrimonio:tot?r1(ts/tot*100):null,tecnologia_pct_acoes:r1(c.tech*100),emergentes_pct_acoes:r1(c.xus*100),cripto_pct_investido:r1(c.cr*100),vol_media_ponderada_pct:c.vol==null?null:r1(c.vol*100),retorno_esperado_pct:r1(c.er*100),...(eu?{patrimonio_eur:Math.round(tot)}:{})},
   projecao_app:pa,ativos}}
 function aiNums(o){const n=[],k=new Set(),w=(x,key)=>{if(typeof x==='number')n.push(x);else if(Array.isArray(x))x.forEach(y=>w(y));else if(x&&typeof x==='object')Object.entries(x).forEach(([a,b])=>{k.add(a);w(b,a)})};w(o);return{n,k}}
@@ -1173,6 +1187,7 @@ $('redo').onclick=()=>{S.assets.forEach(a=>{if(a.px!=null){a.el=!a.px;delete a.p
 $('dcaB').addEventListener('input',e=>{const t=e.target;if(t.dataset.bk==null)return;const v=Math.min(Math.max(+t.value||0,0),1e6);if(v>0)S.dcaB[t.dataset.bk]=v;else delete S.dcaB[t.dataset.bk];S.dca=dcaSum();updSoon()});
 $('dcaMode').onchange=e=>{S.dcaMode=e.target.value;upd()};
 $('py').oninput=e=>{const t=e.target;if(t.value==='')return;const v0=Math.round(+t.value),v=Math.min(Math.max(isFinite(v0)?v0:30,1),60);t._fix=v!==+t.value?v:null;S.proj.years=v;updSoon()};
+$('pjSt').onchange=e=>{const v=e.target.value,td=caF(new Date());if(v&&!/^\d{4}-\d{2}-\d{2}$/.test(v))return;if(v>td){say('A data de início não pode ser no futuro.');e.target.value=S.proj.start||'';return}S.proj.start=v;upd()};
 $('pr').oninput=e=>{S.proj.manualRate=+e.target.value||0;updSoon()};
 $('ps').oninput=e=>{S.proj.spread=+e.target.value||0;updSoon()};
 $('pi').oninput=e=>{S.proj.infl=Math.max(+e.target.value||0,0);updSoon()};
@@ -1296,7 +1311,7 @@ function loadOne(txt){try{const d=JSON.parse(txt);if(!(d.assets&&d.savings)){say
   if(!(d.dcaB&&typeof d.dcaB==='object'))S.dcaB=dcaMig();S.assets.forEach(a=>{delete a.fixed;delete a.qty;a.n=a.n.replace(/\s*\(fixo\)\s*$/i,'')});S.dca=dcaSum();
   S.m81=d.m81;tgInit(S);S.savings=S.savings.map(x=>({n:clean(x.n),bal:Math.max(N(x.bal),0),rate:Math.max(N(x.rate),0)}));
   const pr={};Object.keys(df.proj.priors).forEach(k=>pr[k]=N(S.proj.priors[k],df.proj.priors[k]));S.proj.priors=pr;
-  ['years','manualRate','spread','infl'].forEach(k=>S.proj[k]=N(S.proj[k],df.proj[k]));S.proj.years=Math.min(Math.max(Math.round(S.proj.years),1),60);S.proj.manualRate=Math.min(Math.max(S.proj.manualRate,0),30);S.proj.spread=Math.min(Math.max(S.proj.spread,0),10);S.proj.infl=Math.min(Math.max(S.proj.infl,0),20);S.dca=Math.min(S.dca,1e6);S.proj.mode=S.proj.mode==='manual'?'manual':'auto';{const w0=d.wd||{},cy=new Date().getFullYear(),n=(x,z)=>Number.isFinite(+x)&&x!==''&&x!=null?+x:z;S.wd={start:Math.min(Math.max(Math.round(n(w0.start,cy+20)),cy),cy+60),mode:['real','nominal','fixed'].includes(w0.mode)?w0.mode:'real',pct:Math.min(Math.max(n(w0.pct,4),0),30),tax:Math.min(Math.max(n(w0.tax,28),0),60),reserve:Math.min(Math.max(n(w0.reserve,0),0),1e9),noCrypto:w0.noCrypto==null?true:!!w0.noCrypto,noOff:!!w0.noOff}}
+  ['years','manualRate','spread','infl'].forEach(k=>S.proj[k]=N(S.proj[k],df.proj[k]));S.proj.years=Math.min(Math.max(Math.round(S.proj.years),1),60);S.proj.manualRate=Math.min(Math.max(S.proj.manualRate,0),30);S.proj.spread=Math.min(Math.max(S.proj.spread,0),10);S.proj.infl=Math.min(Math.max(S.proj.infl,0),20);S.dca=Math.min(S.dca,1e6);S.proj.mode=S.proj.mode==='manual'?'manual':'auto';S.proj.start=/^\d{4}-\d{2}-\d{2}$/.test(S.proj.start||'')&&S.proj.start<=caF(new Date())?S.proj.start:'';{const w0=d.wd||{},cy=new Date().getFullYear(),n=(x,z)=>Number.isFinite(+x)&&x!==''&&x!=null?+x:z;S.wd={start:Math.min(Math.max(Math.round(n(w0.start,cy+20)),cy),cy+60),mode:['real','nominal','fixed'].includes(w0.mode)?w0.mode:'real',pct:Math.min(Math.max(n(w0.pct,4),0),30),tax:Math.min(Math.max(n(w0.tax,28),0),60),reserve:Math.min(Math.max(n(w0.reserve,0),0),1e9),noCrypto:w0.noCrypto==null?true:!!w0.noCrypto,noOff:!!w0.noOff}}
   {const a0=d.ai||{},s=(x,z)=>clean(x).slice(0,80)||z;S.ai={gem:s(a0.gem,df.ai.gem),eur:!!a0.eur};$('aiEur').checked=S.ai.eur}
   {const m={};(Array.isArray(d.hist)?d.hist:[]).forEach(x=>{if(x&&/^\d{4}-\d{2}-\d{2}$/.test(x.d))m[x.d]={d:x.d,t:N(x.t),a:N(x.a),i:N(x.i),s:N(x.s),c:N(x.c)}});S.hist=Object.values(m).sort((a,b)=>a.d<b.d?-1:1).slice(-600)}
   S.settings.priceEverySec=Math.max(N(S.settings.priceEverySec,60),15);S.settings.historyEveryMin=Math.max(N(S.settings.historyEveryMin,30),1);S.settings.saveKey=S.settings.saveKey==null?true:!!S.settings.saveKey;S.ui={};euApply();c=S.settings.priceEverySec;build();secApply();markSaved();euT=0;euribor();
