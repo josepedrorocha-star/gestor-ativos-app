@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Gestor de Ativos & Portefólio Pro · v86 online</title>
+<title>Gestor de Ativos & Portefólio Pro · v87 online</title>
 <meta http-equiv="Content-Security-Policy" content="base-uri 'none'; object-src 'none'">
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/firebase@13.5.1/firebase-app-compat.js" integrity="sha384-+qAK62g9QN3/svEPVxD7iHwif8nebCQV1sf/iTpd2MAi6+M44jT/dtvLhVKmWuwg" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/firebase@13.5.1/firebase-auth-compat.js" integrity="sha384-K+SxO5bp1Ly6lZn4IFTEJfX5qYj0HF1mKtpUWL7YolF8aUpkBaOIiYnzqd8CGtcT" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/firebase@13.5.1/firebase-firestore-compat.js" integrity="sha384-1D+psA9+eBh0sZb1dZzMtrc8jF+cpBwReO4zJHZjsV8DapiJu8UfYWk9i47mMDeo" crossorigin="anonymous"></script>
 <script>window.FIREBASE_CONFIG={apiKey:"AIzaSyDUFECMeedR5gyEJoH-jyZbYG73oUbcs3w",authDomain:"gestor-ativos.firebaseapp.com",projectId:"gestor-ativos",storageBucket:"gestor-ativos.firebasestorage.app",messagingSenderId:"817989709642",appId:"1:817989709642:web:4bca1291b39f2cc5f45bb3"};</script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0f172a">
@@ -143,7 +143,7 @@ header.hdr{background:rgba(11,17,32,.85);backdrop-filter:blur(14px);-webkit-back
 <header class="hdr sticky top-0 z-50" style="top:env(safe-area-inset-top,0px)">
  <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
   <div class="flex items-center gap-3"><div class="text-2xl text-emerald-400">📈</div>
-   <div><h1 class="font-bold text-lg leading-tight">Gestor de Ativos <span class="text-emerald-400">PRO</span><span id="accTag" class="acc-tag"></span></h1><p class="text-xs text-slate-400">Análise Técnica · DCA Estratégico a <span id="hzn">30</span> anos</p></div></div>
+   <div><h1 class="font-bold text-lg leading-tight">Gestor de Ativos <span class="text-emerald-400">PRO</span><span id="accTag" class="acc-tag"></span></h1><p class="text-xs text-slate-400">DCA: <span id="mdTxt">—</span> · projeção a <span id="hzn">30</span> anos</p></div></div>
   <div class="flex items-center gap-3 text-sm">
    <span id="clock" class="text-slate-300"></span>
    <span class="text-emerald-400"><span class="pulse">●</span> Atualização em <b id="cd">60</b>s</span>
@@ -155,6 +155,7 @@ header.hdr{background:rgba(11,17,32,.85);backdrop-filter:blur(14px);-webkit-back
    <button onclick="loadClick()" title="Importa um ficheiro JSON (por exemplo, o que usavas no PC) e grava-o na nuvem" class="flex items-center gap-2 bg-slate-700 hover:bg-slate-600 border border-slate-600 px-3 py-1.5 rounded-lg"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="m7 8 5-5 5 5"/><path d="M5 21h14"/></svg>Importar JSON</button>
    <button id="upAll" type="button" title="Pede já todos os preços, históricos, sentimento e Euribor e recalcula tudo" class="bg-slate-700 hover:bg-slate-600 border border-slate-600 px-3 py-1.5 rounded-lg">⟳ Atualizar tudo</button>
    <button id="bkp" type="button" title="Descarrega uma cópia de segurança do ficheiro de dados (as duas contas) para a pasta Transferências" class="bg-slate-700 hover:bg-slate-600 border border-slate-600 px-3 py-1.5 rounded-lg">⬇ Cópia</button>
+   <button id="dbCop" type="button" onclick="dbRestore()" title="Recuperar uma das cópias mensais guardadas na nuvem" class="bg-slate-700 hover:bg-slate-600 border border-slate-600 px-3 py-1.5 rounded-lg">☁ Cópias</button>
    <button onclick="openSet()" class="bg-slate-700 hover:bg-slate-600 border border-slate-600 px-3 py-1.5 rounded-lg">⚙ Fontes</button>
    <input type="file" id="file" accept=".json" class="hidden">
    <span id="lnk" class="hidden"></span><span id="dbSt" class="text-xs text-slate-400 self-center"></span><button id="fbOut" type="button" hidden class="text-xs text-slate-400 hover:text-slate-200 underline self-center">Sair</button>
@@ -334,6 +335,7 @@ header.hdr{background:rgba(11,17,32,.85);backdrop-filter:blur(14px);-webkit-back
 
 <footer class="border-t border-slate-700 mt-8 py-6 text-center text-xs text-slate-400 px-4 space-y-1">
  <p id="ft"></p>
+ <p>Gestor de Ativos &amp; Portefólio Pro · versão <b id="appVer" class="text-slate-300"></b></p>
  <p>Certificados de Aforro: IGCP · Taxas de referência: Banco de Portugal</p>
  <p>Conteúdo informativo, não constitui aconselhamento financeiro. Rentabilidades passadas não garantem rentabilidades futuras.</p>
 </footer>
@@ -347,7 +349,6 @@ header.hdr{background:rgba(11,17,32,.85);backdrop-filter:blur(14px);-webkit-back
   <div><label>Tipo</label><select id="at"><option>ETF</option><option>Ação</option><option>Cripto</option><option>ETN</option><option>Commodity</option></select></div>
   <div><label>Plataforma / corretora</label><input type="text" id="ap" placeholder="XTB, Trade Republic…"></div>
   <div><label>Bloco no gráfico de alocação</label><select id="ab"><option value="0">Núcleo global</option><option value="1">Emergentes</option><option value="2">Small caps</option><option value="3">Tecnologia</option><option value="4">Cripto</option><option value="5">Ouro & defensivos</option></select></div>
-  <div><label>Símbolo da bolsa (ex.: XETR:EUNL)</label><input type="text" id="as"></div>
   <div><label>Fornecedor de dados</label><select id="av"></select></div>
   <div><label>Símbolo dos dados (ex.: EUNL.DE ou ISIN na onvista, BTCEUR na Binance)</label><input type="text" id="ay"></div>
   <div><label>Montante investido (€)</label><input type="number" id="ai" step="10"></div>
@@ -385,6 +386,7 @@ header.hdr{background:rgba(11,17,32,.85);backdrop-filter:blur(14px);-webkit-back
 </dialog>
 
 <script>
+const VER='v87';
 const $=id=>document.getElementById(id);
 const eur=n=>new Intl.NumberFormat('pt-PT',{style:'currency',currency:'EUR'}).format(n||0);
 const nf=(n,d=2)=>n==null||isNaN(n)?'—':n.toLocaleString('pt-PT',{minimumFractionDigits:d,maximumFractionDigits:d});
@@ -402,19 +404,19 @@ const A0=[['Bitcoin','Cripto','Pionex','BINANCE:BTCEUR',0,6,'binance','BTCEUR'],
 ['MSCI World Info Tech ETF','ETF','XTB','XETR:XDWT',0,7,'onvista','XDWT.DE'],
 ['Core MSCI EM IMI ETF','ETF','XTB','XETR:IS3N',0,7,'onvista','IS3N.DE',30],
 ['MSCI World Small Cap ETF','ETF','XTB','XETR:IUSN',0,7,'onvista','IUSN.DE',20]];
-const DEF=()=>({version:6,ui:{},dcaMode:'strat',dca:300,viv:3,ca:{base:2.35,baseE:3.35,auto:true,eu:null,euM:'',items:[]},settings:{priceEverySec:60,historyEveryMin:360,saveKey:true},
+const DEF=()=>({version:6,ui:{},dcaMode:'reb',dca:300,ca:{base:2.35,baseE:3.35,auto:true,eu:null,euM:'',items:[]},settings:{priceEverySec:60,historyEveryMin:360,saveKey:true},
  proj:{mode:'auto',manualRate:7.5,years:30,priors:{ETF:7,Commodity:3.5,Cripto:8,ETN:8,Ação:7},spread:2,infl:2},
  wd:{start:new Date().getFullYear()+20,mode:'real',pct:4,tax:28,reserve:0,noCrypto:true,noOff:false},
  ai:{gem:'gemini-3.8-flash',eur:false},hist:[],
- assets:A0.map(([n,t,p,s,fixed,fb,prov,sym,w])=>({n,t,p,s,inv:0,qty:0,el:true,fixed,fb,w:w||0,ter:null,src:{prov,sym},man:{rsi:0,sig:0,f:0},rsi:50,sig:'NEUTRO',f:fb})),
+ assets:A0.map(([n,t,p,s,fixed,fb,prov,sym,w])=>({n,t,p,s,inv:0,el:true,fb,w:w||0,ter:null,src:{prov,sym},man:{rsi:0,sig:0,f:0},rsi:50,sig:'NEUTRO',f:fb})),
  savings:[{n:'Conta à Ordem',bal:0,rate:0},{n:'Conta Poupança CGD',bal:0,rate:1.5},{n:'Poupança Trade Republic',bal:0,rate:2},{n:'Certificados de Aforro',bal:0,rate:2.5}]});
 let S=DEF(),paused=false,chart;
 const D={},P={binance:{m:1,next:0,ok:0,err:''},onvista:{m:1,next:0,ok:0,err:'',min:120,hmin:720}};
 const SIG={COMPRA:'bg-emerald-500/20 text-emerald-400 border-emerald-500',VENDA:'bg-red-500/20 text-red-400 border-red-500',NEUTRO:'bg-yellow-500/20 text-yellow-400 border-yellow-500'};
 const kk=a=>a.src.prov+'|'+a.src.sym;
-let VC=null,PL=null,PJ=null,IO=null;const val=a=>{if(VC&&VC.has(a))return VC.get(a);const z=vSolve(a),r=z.T!=null?z.T:a.inv;if(VC)VC.set(a,r);return r};
-const tvQ=[];function tvReady(){while(tvQ.length)tvQ.shift()()}
-let tvL=0;function tvLoad(){if(tvL||window.TradingView)return;tvL=1;const s=document.createElement('script');s.src='https://s3.tradingview.com/tv.js';s.async=true;s.onload=tvReady;s.onerror=()=>{tvL=0};document.head.append(s)}
+/* v87: modo do DCA de cada conta quando os dados não o trazem (Pedro: Rebalancear sem vender · Constança: Mais barato do mês) */
+const MODES=['strat','dyn','cheap','reb'],accMode=id=>id==='constanca'?'cheap':'reb',MODEN={strat:'pesos (Estratégico)',dyn:'análise (Dinâmico)',cheap:'mais barato do mês',reb:'rebalancear sem vender'};
+let VC=null,PL=null,PJ=null;const val=a=>{if(VC&&VC.has(a))return VC.get(a);const z=vSolve(a),r=z.T!=null?z.T:a.inv;if(VC)VC.set(a,r);return r};
 
 /* Fornecedores */
 async function J(u,to=8000){const c=new AbortController(),t=setTimeout(()=>c.abort(),to);try{const r=await fetch(u,{signal:c.signal});if(r.status==429)throw Error('limite de pedidos (429)');if(!r.ok)throw Error('HTTP '+r.status);return await r.json()}finally{clearTimeout(t)}}
@@ -433,8 +435,7 @@ const ovU='https://api.onvista.de/api/v1/',OV={},
  OVI={'EUNL.DE':'IE00B4L5Y983','VWCE.DE':'IE00BK5BQT80','VWRL.DE':'IE00B3RBWM25','SXR8.DE':'IE00B5BMR087','EXXT.DE':'DE000A0F5UF5','XDWT.DE':'IE00BM67HT60','IS3N.DE':'IE00BKM4GZ66','IUSN.DE':'IE00BF4RFH31','4GLD.DE':'DE000A0S9GB0','EXSA.DE':'DE0002635307','XDJP.DE':'LU0274209740','XDEW.DE':'IE00BLNMYC90','XDWH.DE':'IE00BM67HK77','IS3S.DE':'IE00BP3QZB59','EUNA.DE':'IE00BDBRDM35','IQQP.DE':'IE00B1FZS350'};
 /* v73: pedidos à onvista com calma (um de cada vez) e memória do que já se sabe */
 const OVK='gestorAtivosPro.ov',ovLS=()=>{try{return JSON.parse(localStorage.getItem(OVK)||'{}')||{}}catch(e){return{}}};
-/* v78: pausa única de 15 min para TODOS os pedidos à onvista depois de um 429 (lembrada no browser, resiste ao F5);
-   aberta pelo servidor local (localhost), a app pede à onvista através dele (/ov/…), como uma aba normal */
+/* v78: pausa única de 15 min para TODOS os pedidos à onvista depois de um 429 (lembrada no browser, resiste ao F5) */
 /* v80: Alpha Vantage (alphavantage.co; chave grátis: 25 pedidos/dia, histórico diário dos últimos 100 dias; aceita pedidos diretos da app). EUNL.DE → EUNL.DEX.
    Pedidos um de cada vez, com 13 s de intervalo; símbolos que não existem ficam 24 h sem ser pedidos; limite diário ou bloqueio → pausa (lembrada no browser) */
 let AK='';const AKK='gestorAtivosPro.avKey',akGet=()=>{try{return localStorage.getItem(AKK)||''}catch(e){return''}},akSet=k=>{try{k?localStorage.setItem(AKK,k):localStorage.removeItem(AKK)}catch(e){}};
@@ -453,10 +454,9 @@ async function avH(s){const sym=avSym(s),bd=avBad()[sym];if(bd&&Date.now()-bd<86
    throw Error(m.slice(0,140))}
   const o=Object.keys(ts).filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(d)).sort().map(d=>[Date.parse(d+'T16:30:00Z'),+ts[d]['4. close']]).filter(x=>x[1]>0);
   if(o.length<60)throw Error('histórico curto ('+o.length+' dias)');o.p=o[o.length-1][1];o.chg=o.p/o[o.length-2][1]-1;o.pt=o[o.length-1][0];o.src='av';return o})}
-const OVPK='gestorAtivosPro.ovPausa';let OVB=(()=>{try{return+localStorage.getItem(OVPK)||0}catch(e){return 0}})(),OVX=null;
-const ovPx=()=>OVX||(OVX=/^https?:$/.test(location.protocol)&&/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?fetch('/ov-ping',{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>t.trim()==='ok').catch(()=>false):Promise.resolve(false));
-async function ovJ(p,to){if(Date.now()<OVB)throw Error('limite de pedidos (429): pausa nos pedidos à onvista até '+hh(OVB));const px=await ovPx();
- try{return await J((px?'/ov/':ovU)+p,to)}catch(e){if(/429/.test(e.message)){OVB=Date.now()+9e5;try{localStorage.setItem(OVPK,String(OVB))}catch(x){}}throw e}}
+const OVPK='gestorAtivosPro.ovPausa';let OVB=(()=>{try{return+localStorage.getItem(OVPK)||0}catch(e){return 0}})();
+async function ovJ(p,to){if(Date.now()<OVB)throw Error('limite de pedidos (429): pausa nos pedidos à onvista até '+hh(OVB));
+ try{return await J(ovU+p,to)}catch(e){if(/429/.test(e.message)){OVB=Date.now()+9e5;try{localStorage.setItem(OVPK,String(OVB))}catch(x){}}throw e}}
 let ovQ=Promise.resolve();function ovSeq(f){const r=ovQ.then(f);ovQ=r.catch(()=>{}).then(()=>new Promise(ok=>setTimeout(ok,1500)));return r}
 async function hGet(prov,k,sym,X){try{const v=await idb(0,0,'hist:'+k);if(v&&Array.isArray(v.h)&&v.h.length&&Date.now()-v.ht<X){const h=v.h;h.p=v.p;h.chg=v.chg;h.pt=v.pt;h.src=v.src;return{h,ht:v.ht,c:1}}}catch(e){}
  const h=await(prov==='onvista'?ovSeq(()=>PR.onvista.h(sym)):PR[prov].h(sym)),ht=Date.now();try{await idb('put',{h:[...h],p:h.p,chg:h.chg,pt:h.pt,src:h.src||'',ht},'hist:'+k)}catch(e){}return{h,ht}}
@@ -568,17 +568,17 @@ function plan1(){const k={COMPRA:1.5,NEUTRO:1,VENDA:.5},dyn=S.dcaMode==='dyn'||S
   const tot=top.reduce((t,x)=>t+x.s,0)||1;top.forEach(x=>out.push({a:x.a,amt:amt*x.s/tot,g}))});
  return{out:out.filter(o=>o.amt>0).sort((x,y)=>y.amt-x.amt),fb,lost}}
 /* v71: plano de outra conta (a que não está aberta), com a análise de hoje: troca S por momentos, calcula e repõe */
-function planOf(x){const kS=S,kP=PL,kV=VC;try{S=JSON.parse(JSON.stringify(x));S.assets.forEach(a=>{a.man=a.man||{rsi:0,sig:0,f:0};a.src=a.src||{prov:'onvista',sym:''}});S.dcaB=S.dcaB||{};tgInit(S);PL=null;VC=null;compute();const p=plan0();return{p,S}}
+function planOf(x,id){const kS=S,kP=PL,kV=VC;try{S=JSON.parse(JSON.stringify(x));if(!MODES.includes(S.dcaMode))S.dcaMode=accMode(id);S.assets.forEach(a=>{a.man=a.man||{rsi:0,sig:0,f:0};a.src=a.src||{prov:'onvista',sym:''}});S.dcaB=S.dcaB||{};tgInit(S);PL=null;VC=null;compute();const p=plan0();return{p,S}}
  catch(e){console.error(e);return null}finally{S=kS;PL=kP;VC=kV}}
-function dcaBoth(){const e=$('dca2');if(!e)return;const L=[[ACT,{p:plan(),S}],...Object.entries(OTH).filter(([id,x])=>x&&Array.isArray(x.assets)).map(([id,x])=>[id,planOf(x)])],bad=L.filter(r=>!r[1]).map(r=>accNm(r[0]));
+function dcaBoth(){const e=$('dca2');if(!e)return;const L=[[ACT,{p:plan(),S}],...Object.entries(OTH).filter(([id,x])=>x&&Array.isArray(x.assets)).map(([id,x])=>[id,planOf(x,id)])],bad=L.filter(r=>!r[1]).map(r=>accNm(r[0]));
  const miss=ACC.filter(a=>a.id!==ACT&&!(a.id in OTH)).map(a=>a.nm);
  const sg={COMPRA:'text-emerald-400',NEUTRO:'text-yellow-400',VENDA:'text-red-400'};
  e.innerHTML=L.filter(r=>r[1]).map(([id,{p,S:X}])=>{const B=X.dcaB||{},tot=Object.values(B).reduce((t,v)=>t+(+v||0),0),G=new Map();p.out.forEach(o=>{if(!G.has(o.g))G.set(o.g,[]);G.get(o.g).push(o)});
   const nd=[...new Set(p.out.filter(o=>!o.a.i&&!o.a.man.rsi).map(o=>o.a.n))];
-  return `<div class="bg-slate-900 rounded-xl p-4"><div class="flex justify-between items-baseline gap-2 mb-2"><p class="font-semibold">👤 ${esc(accNm(id))}</p><p class="text-sm"><b class="text-emerald-400">${eur0(tot)}</b><span class="text-xs text-slate-400"> /mês · ${X.dcaMode==='reb'?'rebalancear sem vender':X.dcaMode==='cheap'?'mais barato do mês':X.dcaMode==='dyn'?'análise (Dinâmico)':'pesos (Estratégico)'}</span></p></div>`+
+  return `<div class="bg-slate-900 rounded-xl p-4"><div class="flex justify-between items-baseline gap-2 mb-2"><p class="font-semibold">👤 ${esc(accNm(id))}</p><p class="text-sm"><b class="text-emerald-400">${eur0(tot)}</b><span class="text-xs text-slate-400"> /mês · ${MODEN[X.dcaMode]||'?'}</span></p></div>`+
   ([...G.entries()].map(([g,os])=>`<p class="text-xs text-slate-400 mt-2">🏦 ${esc(vbN(os[0].a))} · ${eur0(B[g]||0)}</p>`+os.map(o=>`<div class="flex justify-between gap-2 text-sm py-0.5"><span>${esc(o.a.n)} <span class="text-xs text-slate-400">RSI ${nf(o.a.e.rsi,0)} · <span class="${sg[o.a.e.sig]||''}">${o.a.e.sig==='VENDA'?'ESTICADO':esc(o.a.e.sig)}</span> · nota ${nf(o.a.e.f,1)}</span></span><b>${eur0(o.amt)}</b></div>`).join('')).join('')||'<p class="text-sm text-slate-400">Sem valor de DCA definido: escreve-o por corretora no separador DCA do mês.</p>')+
   (p.lost&&p.lost.length?`<p class="text-xs text-amber-400 mt-2">⚠ ${esc(p.lost.join(', '))}: há valor mas nenhum ativo incluído.</p>`:'')+
-  (nd.length?`<p class="text-xs text-amber-400 mt-2">⚠ Ainda sem dados de mercado para ${esc(nd.join(', '))}: a divisão usa os pesos até os dados chegarem.${(()=>{const er=[...new Set(p.out.filter(o=>!o.a.i&&!o.a.man.rsi).map(o=>{const d=D[kk(o.a)]||{};return d.loading?o.a.src.sym+': a carregar…':d.err?o.a.src.sym+': '+d.err:''}).filter(Boolean))];return er.length?' Motivo — '+esc(er.join(' · ')):''})()}</p>`:'')+'</div>'}).join('')+(bad.length?`<p class="text-sm text-red-400">Não consegui calcular a divisão de ${esc(bad.join(', '))}.</p>`:'')+(miss.length?`<p class="text-sm text-slate-400">${esc(miss.join(', '))}: sem dados carregados nesta sessão (abre o ficheiro de dados para ver as duas contas).</p>`:'')}
+  (nd.length?`<p class="text-xs text-amber-400 mt-2">⚠ Ainda sem dados de mercado para ${esc(nd.join(', '))}: ${X.dcaMode==='reb'?'a divisão segue só os alvos (sem desempate pelo sinal) até os dados chegarem':'a divisão usa os pesos até os dados chegarem'}.${(()=>{const er=[...new Set(p.out.filter(o=>!o.a.i&&!o.a.man.rsi).map(o=>{const d=D[kk(o.a)]||{};return d.loading?o.a.src.sym+': a carregar…':d.err?o.a.src.sym+': '+d.err:''}).filter(Boolean))];return er.length?' Motivo — '+esc(er.join(' · ')):''})()}</p>`:'')+'</div>'}).join('')+(bad.length?`<p class="text-sm text-red-400">Não consegui calcular a divisão de ${esc(bad.join(', '))}.</p>`:'')+(miss.length?`<p class="text-sm text-slate-400">${esc(miss.join(', '))}: sem dados carregados nesta sessão (abre o ficheiro de dados para ver as duas contas).</p>`:'')}
 /* v69: valores por corretora. Ficheiros antigos: o valor fixo e o resto (pelos pesos) passam para as corretoras */
 const dcaSum=()=>Math.round(Object.values(S.dcaB||{}).reduce((t,v)=>t+(+v||0),0)*100)/100;
 function dcaMig(){const B={},fx=S.assets.find(a=>a.fixed>0&&a.el),fixed=Math.min(fx?fx.fixed:0,S.dca),vari=Math.max(S.dca-fixed,0),add=(a,v)=>{const g=vbK(a);B[g]=(B[g]||0)+v};
@@ -624,8 +624,7 @@ function build(){
  $('priors').innerHTML=Object.keys(S.proj.priors).map(k=>`<div><label>${k} (%)</label><input type="number" step="0.5" data-p="${k}" id="pp${k}" value="${S.proj.priors[k]}"></div>`).join('');
  $('py').value=S.proj.years;$('pi').value=S.proj.infl;$('pr').value=S.proj.manualRate;$('ps').value=S.proj.spread;
  document.querySelectorAll('[name=pm]').forEach(r=>r.checked=r.value===S.proj.mode);
- if(IO)IO.disconnect();IO=null; /* v85: sem gráficos do TradingView nos cartões */
-  fixLabels();upd()}
+ fixLabels();upd()}
 const CA_CFG={F:{cap:2.5,yrs:15,prem:y=>y<2?0:y<=5?.25:y<=9?.5:y<=11?1:y<=13?1.5:1.75},E:{cap:3.5,yrs:10,prem:y=>y<2?0:y<=5?.5:1}},caS=x=>x&&x.s==='E'?'E':'F',caB=s=>s==='E'?S.ca.baseE:S.ca.base,
  caD=t=>t?new Date(t+'T00:00:00'):null,caF=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`,
  caAdd=(t,n)=>{const d=caD(t);d.setFullYear(d.getFullYear()+n);return caF(d)},caM=(a,b)=>{let m=(b.getFullYear()-a.getFullYear())*12+b.getMonth()-a.getMonth();if(b.getDate()<a.getDate())m--;return Math.max(m,0)},
@@ -645,7 +644,7 @@ function caUI(){if(!S.ca)return;const now=new Date(),T={v:0,c:0,f:0};let wr=0;
  sv('caBase',S.ca.base);sv('caBaseE',S.ca.baseE);{const a=$('caAuto');if(a)a.checked=!!S.ca.auto;const q=$('caEu');if(q)q.textContent=S.ca.eu==null?(euE?'Euribor indisponível ('+euE+'): taxas em modo manual.':'A obter a Euribor do BCE…'):`Euribor 3M de ${S.ca.euM} (média mensal, BCE): ${nf(S.ca.eu,3)} %${S.ca.auto?' → taxas base atualizadas':' · modo manual'}`}const cl=T.c-T.v,h=(t,c)=>`<span class="text-right ${c||''}">${t}</span>`;
  const bt=$('caTot');if(bt)bt.innerHTML=`<span>Total</span><span>${eur(T.v)}</span><span></span><span>${eur(T.c)}</span><span>${eur(T.f)}</span>`+h(S.ca.items.length&&T.v>0?'juros líq.: '+(cl>=0?'+':'')+eur(cl):'',cl>=0?'text-emerald-400':'text-red-400')+'<span></span><span></span>';
  const ix=S.savings.findIndex(x=>/certificados de aforro/i.test(x.n));if(ix>=0){S.savings[ix].bal=T.c;S.savings[ix].rate=T.c>0?wr/T.c:0;const e=$('caSb');if(e)e.textContent=eur(T.c)}}
-$('caBox').addEventListener('input',e=>{const t=e.target;if(t.id==='caAuto'){S.ca.auto=t.checked;euApply();upd();return}if(t.id==='caBase'||t.id==='caBaseE'){const E=t.id==='caBaseE',v=Math.min(Math.max(+t.value||0,0),E?3.5:2.5);S.ca.auto=false;if(E)S.ca.baseE=v;else S.ca.base=v;updSoon();return}const i=t.dataset.ci,k=t.dataset.ck;if(i==null)return;const x=S.ca.items[i];if(!x)return;const n=t.value===''?null:+t.value,dt=/^\d{4}-\d{2}-\d{2}$/.test(t.value)?t.value:'';if(k==='s'||k==='v'||k==='d')delete x.ok;if(k==='s')x.s=t.value==='E'?'E':'F';else if(k==='v')x.v=Math.max(n||0,0);else if(k==='d')x.d=dt;else if(k==='end')x.end=dt;else if(k==='cur')x.cur=n;else if(k==='fin')x.fin=n;k==='s'?upd():updSoon()});
+$('caBox').addEventListener('input',e=>{const t=e.target;if(t.id==='caAuto'){S.ca.auto=t.checked;euApply();upd();return}if(t.id==='caBase'||t.id==='caBaseE'){const E=t.id==='caBaseE',v=Math.min(Math.max(+t.value||0,0),E?3.5:2.5);S.ca.auto=false;if(E)S.ca.baseE=v;else S.ca.base=v;updSoon();return}const i=t.dataset.ci,k=t.dataset.ck;if(i==null)return;const x=S.ca.items[i];if(!x)return;let n=t.value===''?null:+t.value;if(n!=null&&(k==='v'||k==='cur'||k==='fin')){const n0=n;n=Math.min(Math.max(isFinite(n)?n:0,0),1e9);t._fix=n!==n0?n:null}const dt=/^\d{4}-\d{2}-\d{2}$/.test(t.value)?t.value:'';if(k==='s'||k==='v'||k==='d')delete x.ok;if(k==='s')x.s=t.value==='E'?'E':'F';else if(k==='v')x.v=Math.max(n||0,0);else if(k==='d')x.d=dt;else if(k==='end')x.end=dt;else if(k==='cur')x.cur=n;else if(k==='fin')x.fin=n;k==='s'?upd():updSoon()});
 $('caBox').addEventListener('click',async e=>{const b=e.target.closest('#caAdd,[data-carm],[data-caok]');if(!b)return;if(b.dataset.caok!=null){const x=S.ca.items[+b.dataset.caok];if(!x)return;S.ca.items.forEach(y=>{if(y.s===x.s&&y.v===x.v&&y.d===x.d)y.ok=1});upd();snack('Confirmado: são subscrições diferentes. O aviso deixa de aparecer.');return}if(b.id==='caAdd'){S.ca.items.push({s:'F',v:0,d:'',cur:null,fin:null,end:''});caBuild();upd();return}const i=+b.dataset.carm;if(!S.ca.items[i]||!await dlgAsk('Apagar este reforço?',0,'Apagar'))return;S.ca.items.splice(i,1);caBuild();upd()});
 function vYrs(a){if(!a.start)return null;const y=(Date.now()-new Date(a.start+'T00:00:00').getTime())/3.15576e10;return y>=.25?y:null}
 function vSolve(a){const y=vYrs(a),I0=a.mi,T0=a.mt,Q0=a.lq,P0=a.mp!=null?a.mp/100:null,G0=a.mg!=null?a.mg/100:null;let I=I0,rho=null;
@@ -711,7 +710,7 @@ function upd0(){compute();viUI();caUI();const now=Date.now(),FGC=fgS(FG.c,'Cript
  const vt=((document.querySelector('.tabp:not([hidden])')||{}).dataset||{}).tab||'resumo';
  if(vt==='resumo')histUI();if(vt==='dca')try{dcaBoth()}catch(e){console.error(e)}banners();try{kpiUI()}catch(e){console.error(e)}if(vt==='futuro'||vt==='ia'||!PJ)projection();if(vt==='futuro')wdUI();if(vt==='dca')charts();newsUI();if(vt==='ideias')sugUI();
  const used=[...new Set(S.assets.map(a=>a.src.prov))],ok=Math.max(...Object.values(P).map(x=>x.ok));
- $('hzn').textContent=S.proj.years;$('ft').textContent=`Fontes: ${used.join(', ')} · última atualização bem-sucedida: ${ok?hh(ok):'—'}`;dirtyUI()}
+ $('hzn').textContent=S.proj.years;{const m=$('mdTxt');if(m)m.textContent=MODEN[S.dcaMode]||'—'}$('ft').textContent=`Fontes: ${used.join(', ')} · última atualização bem-sucedida: ${ok?hh(ok):'—'}`;dirtyUI()}
 /* v60: números rápidos do Resumo e aviso do registo mensal da evolução */
 function kpiUI(){const k=$('kpi');if(!k)return;const v=histVals(),g=v.a-v.i,H=(S.hist||[]).filter(x=>x&&x.d),td=caF(new Date()),
  prev=H.filter(x=>x.d<td).pop()||null,dd=prev?v.t-prev.t:null,sg=x=>(x>=0?'+':'−')+eur(Math.abs(x)),cl=x=>x>=0?'up':'down',bd=($('bestDay')||{}).textContent||'—';
@@ -794,9 +793,8 @@ function wdUI(){
   wr=w.mode==='fixed'?Math.min(Math.max(+w.pct||0,0),30)/100:w.mode==='nominal'?rB:Math.max(rB-infl,0),
   resN=Math.max(+w.reserve||0,0)*F,base=Math.max(V0-resN,0),G=base*wr;
  /* alvos estratégicos (pesos do DCA) */
- const fx=S.assets.find(a=>a.fixed&&a.el),fs=S.dca&&fx?Math.min(fx.fixed,S.dca)/S.dca:0,
-  ws=S.assets.filter(a=>a.el&&!a.fixed&&a.w>0).reduce((s,a)=>s+a.w,0),
-  tg=a=>fx&&a===fx?fs:(a.el&&!a.fixed&&a.w>0&&ws?(1-fs)*a.w/ws:0),
+ const ws=S.assets.filter(a=>a.el&&a.w>0).reduce((s,a)=>s+a.w,0),
+  tg=a=>a.el&&a.w>0&&ws?a.w/ws:0,
   near=n0<=1,ok=pos.map(p=>!(w.noCrypto&&(p.a.t==='Cripto'||p.a.t==='ETN'))&&!(w.noOff&&!p.a.el)&&!(near&&p.a.e.sig==='COMPRA'));
  /* de onde vender: 1) juros das poupanças  2) excesso face ao alvo  3) proporcional, com ligeira preferência por menos ganho */
  const sold=pos.map(()=>0),sav=Math.min(G,S0*sr),VK=pos.reduce((s,p,j)=>s+(ok[j]?p.v:0),0),tk=pos.reduce((s,p,j)=>s+(ok[j]?tg(p.a):0),0),left=()=>G-sav-sold.reduce((s,x)=>s+x,0);
@@ -919,14 +917,14 @@ function newsUI(){const g=JSON.stringify(FG);if(g===ns)return;ns=g;
  $('newsBox').innerHTML=`<div class="grid sm:grid-cols-2 gap-4 text-sm"><div>${fgH(FG.c,'Cripto')}</div><div>${fgH(FG.s,'Ações (CNN)')}</div></div>`}
 
 /* Adicionar, editar e remover */
-const pvN=x=>x==='onvista'?(AK?'Alpha Vantage (reserva: onvista)':'onvista'):x,PV=['binance','onvista'],clean=x=>String(x??'').replace(/[<>"'`]/g,'').trim();let ei=-1;
+const pvN=x=>x==='onvista'?(AK?'Alpha Vantage (reserva: onvista)':'onvista'):x,PV=['binance','onvista'],clean=x=>String(x??'').replace(/</g,'‹').replace(/>/g,'›').replace(/["`]/g,'').trim();let ei=-1;
 const rebuild=()=>{build();Object.values(P).forEach(p=>p.next=0);refresh().then(upd)};
-function openAsset(i){ei=i;const a=i>=0?S.assets[i]:{n:'',t:'ETF',p:'',s:'',inv:0,el:1,fixed:0,fb:7,w:0,src:{prov:'onvista',sym:''}};
+function openAsset(i){ei=i;const a=i>=0?S.assets[i]:{n:'',t:'ETF',p:'',s:'',inv:0,el:1,fb:7,w:0,src:{prov:'onvista',sym:''}};
  $('dat').textContent=i>=0?'✎ Editar ativo':'＋ Adicionar ativo';$('av').innerHTML=PV.map(x=>`<option value="${x}" ${x===a.src.prov?'selected':''}>${pvN(x)}</option>`).join('');
- $('an').value=a.n;$('at').value=a.t;$('ap').value=a.p==='—'?'':a.p;$('ab').value=blk(a);$('as').value=a.s;$('ay').value=a.src.sym;$('ai').value=a.inv;$('af').value=a.fb;$('aw').value=a.w||0;$('ae').checked=!!a.el;$('aerr').textContent='';$('adl').style.display=i>=0?'':'none';$('dadd').showModal()}
+ $('an').value=a.n;$('at').value=a.t;$('ap').value=a.p==='—'?'':a.p;$('ab').value=blk(a);$('ay').value=a.src.sym;$('ai').value=a.inv;$('af').value=a.fb;$('aw').value=a.w||0;$('ae').checked=!!a.el;$('aerr').textContent='';$('adl').style.display=i>=0?'':'none';$('dadd').showModal()}
 $('asv').onclick=()=>{const n=clean($('an').value);if(!n)return $('aerr').textContent='Indica o nome do ativo.';
- const old=ei>=0?S.assets[ei]:{man:{rsi:0,sig:0,f:0},rsi:50,sig:'NEUTRO',ter:null,qty:0},fb=Math.min(Math.max(+$('af').value||7,1),10),
- a={...old,n,t:$('at').value,p:clean($('ap').value)||'—',s:clean($('as').value),inv:+$('ai').value||0,el:$('ae').checked,fixed:0,fb,w:Math.max(+$('aw').value||0,0),blk:+$('ab').value,src:{prov:$('av').value,sym:clean($('ay').value)}};
+ const old=ei>=0?S.assets[ei]:{man:{rsi:0,sig:0,f:0},rsi:50,sig:'NEUTRO',ter:null},fb=Math.min(Math.max(+$('af').value||7,1),10),
+ a={...old,n,t:$('at').value,p:clean($('ap').value)||'—',s:old.s||'',inv:+$('ai').value||0,el:$('ae').checked,fb,w:Math.max(+$('aw').value||0,0),blk:+$('ab').value,src:{prov:$('av').value,sym:clean($('ay').value)}};
  a.f=a.f??fb;if(a.inv!==(old.inv||0))a.mi=a.inv!==0?a.inv:null;if(ei>=0)S.assets[ei]=a;else S.assets.push(a);$('dadd').close();rebuild()};
 const dlgAsk=(m,inp,ok='Confirmar',only)=>new Promise(r=>{$('cm').textContent=m;const i=$('ci'),d=$('dcf');i.classList.toggle('hidden',!inp);i.value='';$('cok').textContent=ok;$('ccl').hidden=!!only;$('cok').className=(/^(Apagar|Substituir|Desligar|Mudar mesmo|Importar mesmo|Ligar mesmo)/.test(ok)?'bg-red-500 text-white':'bg-emerald-500 text-slate-900')+' font-semibold px-3 py-1.5 rounded-lg';d.returnValue='';d.onclose=()=>r(d.returnValue==='ok'?(inp?i.value:true):false);d.showModal();if(inp)i.focus()});
 $('ci').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('cok').click()}};
@@ -979,7 +977,7 @@ function sugBad(c){const A=S.assets,n=a=>a.n.toLowerCase(),M=new Map,add=(a,t,w)
  const g={};A.forEach(a=>{if(a.src.sym)(g[a.src.sym]=g[a.src.sym]||[]).push(a)});
  Object.values(g).filter(x=>x.length>1).forEach(x=>x.slice(1).forEach(a=>add(a,'Duplicado',`A mesma exposição (${a.src.sym}) existe noutra posição (${x[0].p}). É aceitável se for intencional (por corretora); senão consolida numa só para simplificar custos e rebalanceamento.`)));
  A.filter(a=>a.t==='ETN'||/\betn\b/.test(n(a))).forEach(a=>add(a,'Rever','ETN é dívida do emitente: além do risco do ativo tens risco de crédito do emitente e custos. A 20 anos prefere o ativo direto ou um ETP com custódia física.'));
- if(c.T>0)A.filter(a=>!a.fixed&&!(a.w>0)&&!(a.inv>0)).forEach(a=>add(a,'Sem uso','Valor 0 e sem peso no DCA: remove-o ou define o papel que tem na carteira.'));
+ if(c.T>0)A.filter(a=>!(a.w>0)&&!(a.inv>0)).forEach(a=>add(a,'Sem uso','Valor 0 e sem peso no DCA: remove-o ou define o papel que tem na carteira.'));
  return[...M]}
 let sgs='';
 function vl(m){const B=(c,t,x)=>`<p class="text-sm font-bold rounded-lg border px-3 py-2 mt-2 ${c}">${t}<span class="block text-xs font-normal opacity-90">${x}</span></p>`,
@@ -993,7 +991,7 @@ function sugUI(){const{c,list,al,bad}=sugData(),Z='\u241E',h=al.map(t=>`<p class
  if(h===sgs)return;sgs=h;const[x,y,z]=h.split(Z);$('sgAl').innerHTML=x;$('sug').innerHTML=y;$('sgBad').innerHTML=z;
  $('sgSum').textContent=c.T?`Retorno esperado da carteira ≈ ${nf(c.er*100,1)} % a.a. (estimativa da app) · tecnologia ${p0(c.tech)} das ações · emergentes ${p0(c.xus)} · cripto ${p0(c.cr)} do investido${c.vol==null?'':' · volatilidade média ponderada '+p0(c.vol)+' (sem correlações)'}.`:''}
 $('sug').addEventListener('click',e=>{const b=e.target.closest('[data-sg]');if(!b)return;const g=SG[+b.dataset.sg];if(!g||S.assets.some(a=>a.src.sym===g.y))return;
- const na={n:g.n,t:'ETF',p:'—',s:g.s,inv:0,qty:0,el:true,fixed:0,fb:7,w:0,ter:null,blk:g.y==='EUNA.DE'?5:0,src:{prov:'onvista',sym:g.y},man:{rsi:0,sig:0,f:0},rsi:50,sig:'NEUTRO',f:7};
+ const na={n:g.n,t:'ETF',p:'—',s:g.s,inv:0,el:true,fb:7,w:0,ter:null,blk:g.y==='EUNA.DE'?5:0,src:{prov:'onvista',sym:g.y},man:{rsi:0,sig:0,f:0},rsi:50,sig:'NEUTRO',f:7};
  S.assets.push(na);sgs='';rebuild();snack(`"${g.n}" adicionado (valor 0, fora do DCA). Estratégico: dá-lhe peso (%) no cartão; Dinâmico: entra quando houver dados de preço.`,()=>{S.assets.splice(S.assets.indexOf(na),1);sgs='';rebuild()})});
 
 /* Análise com IA (APIs gratuitas): só interpreta os dados calculados pela app */
@@ -1026,7 +1024,7 @@ function aiParse(t){t=String(t||'').replace(/```(?:json)?/gi,'');const a=t.index
  const L=(x,m)=>(Array.isArray(x)?x:[]).slice(0,m).map(y=>typeof y==='string'?{titulo:'',texto:y,campos:[]}:{titulo:String(y&&y.titulo||'').slice(0,90),texto:String(y&&y.texto||''),campos:(Array.isArray(y&&y.campos)?y.campos:[]).map(String).slice(0,8)}).filter(y=>y.texto),
   p=j.projecao||{},mn=+p.taxa_min_pct,mx=+p.taxa_max_pct,okp=isFinite(mn)&&isFinite(mx)&&mn>=0&&mx<=30&&mn<=mx&&p.taxa_min_pct!=null;
  return{resumo:String(j.resumo||'').slice(0,600),riscos:L(j.riscos,4),oportunidades:L(j.oportunidades,3),proj:{min:okp?mn:null,max:okp?mx:null,just:String(p.justificacao||'').slice(0,600),campos:(Array.isArray(p.campos)?p.campos:[]).map(String).slice(0,8)},lacunas:(Array.isArray(j.lacunas)?j.lacunas:[]).map(String).filter(Boolean).slice(0,5)}}
-const AIFB={gem:'gemini-3.1-flash-lite'};let AIW=[2500,5000];
+const AIFB={gem:'gemini-3.5-flash-lite'};let AIW=[2500,5000];
 const aiSleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function aiCall(k,facts){const key=AIP[k].k(),usr='Dados (JSON):\n'+JSON.stringify(facts);
  const once=async(m,think,ms)=>{const c=new AbortController(),to=setTimeout(()=>c.abort(),ms);let url,opt,get;
@@ -1064,7 +1062,7 @@ const aiT=t=>String(t||'').split(/(-?\d+(?:[.,]\d+)?)/).map((s,i)=>i%2?(aiOk(s.r
 const AIL={peso_ativos_pct:'peso na carteira',rsi_semanal:'RSI semanal',sinal:'sinal técnico',nota_fundamental:'nota fundamental',ter_pct:'custos (TER)',vol_anual_pct:'volatilidade',queda_max_1a_pct:'maior queda num ano',dist_max_52sem_pct:'distância ao máximo',cagr_pct:'crescimento histórico',ytd_pct:'desde janeiro',tendencia_vs_ema200_pct:'tendência',taxa_modelo_pct:'taxa do modelo',dca_pct:'peso no DCA',valor_eur:'valor em €',multiplo_pessimista:'cenário pessimista',multiplo_base:'cenário base',multiplo_otimista:'cenário otimista',pessimista_eur:'cenário pessimista',base_eur:'cenário base',otimista_eur:'cenário otimista',horizonte_anos:'horizonte',inflacao_pct:'inflação',taxa_usada_pct:'taxa da projeção',taxa_modo:'modo da taxa',spread_cenarios_pp:'margem dos cenários',poupancas_pct_patrimonio:'peso das poupanças',tecnologia_pct_acoes:'peso da tecnologia',emergentes_pct_acoes:'peso dos emergentes',cripto_pct_investido:'peso da cripto',vol_media_ponderada_pct:'volatilidade média',retorno_esperado_pct:'retorno esperado',patrimonio_eur:'património',nome:'ativo',tipo:'tipo de ativo',data:'data',projecao_app:'projeção da app',ativos:'ativos',carteira:'carteira'};
 const aiTg=a=>{const ok=[...new Set(a.filter(c=>AIF.k.has(c)).map(c=>AIL[c]||c.replace(/_/g,' ')))],bad=[...new Set(a.filter(c=>!AIF.k.has(c)))];
  return ok.length||bad.length?`<p class="text-xs text-slate-400 mt-1">${ok.length?'Com base em: '+ok.map(esc).join(' · '):''}${bad.length?` <span class="text-red-400" title="A IA citou dados que não lhe foram enviados">⚠ citou dados que não existem: ${bad.map(esc).join(', ')}</span>`:''}</p>`:''};
-const aiNice=m=>/API key not valid|API_KEY_INVALID|invalid api key/i.test(m)?'A chave do Gemini não é válida. Gera uma nova no Google AI Studio e cola-a em ⚙ Fontes.':/429|quota|RESOURCE_EXHAUSTED|limite de pedidos/i.test(m)?'Atingiste o limite gratuito do Gemini. Espera um minuto (ou até amanhã) e tenta de novo.':/503|500|high demand|overloaded|unavailable/i.test(m)?'O Gemini está sobrecarregado neste momento. Tenta daqui a alguns minutos.':/not found|is not supported|NOT_FOUND/i.test(m)?'O modelo "'+S.ai.gem+'" não existe ou deixou de estar disponível. Muda o nome do modelo em ⚙ Fontes.':/tempo esgotado/i.test(m)?'O Gemini demorou demasiado a responder, mesmo depois de tentar o modelo rápido. Tenta daqui a uns minutos; se continuar, muda o modelo em ⚙ Fontes para gemini-3.1-flash-lite.':/CORS|rede/i.test(m)?'Não foi possível ligar ao Gemini (rede). Confirma a ligação à internet e a chave.':/JSON|sem JSON|vazia/i.test(m)?'O Gemini respondeu num formato que a app não conseguiu ler. Tenta de novo.':'Não foi possível obter a análise.';
+const aiNice=m=>/API key not valid|API_KEY_INVALID|invalid api key/i.test(m)?'A chave do Gemini não é válida. Gera uma nova no Google AI Studio e cola-a em ⚙ Fontes.':/429|quota|RESOURCE_EXHAUSTED|limite de pedidos/i.test(m)?'Atingiste o limite gratuito do Gemini. Espera um minuto (ou até amanhã) e tenta de novo.':/503|500|high demand|overloaded|unavailable/i.test(m)?'O Gemini está sobrecarregado neste momento. Tenta daqui a alguns minutos.':/not found|is not supported|NOT_FOUND/i.test(m)?'O modelo "'+S.ai.gem+'" não existe ou deixou de estar disponível. Muda o nome do modelo em ⚙ Fontes.':/tempo esgotado/i.test(m)?'O Gemini demorou demasiado a responder, mesmo depois de tentar o modelo rápido. Tenta daqui a uns minutos; se continuar, muda o modelo em ⚙ Fontes para gemini-3.5-flash-lite.':/CORS|rede/i.test(m)?'Não foi possível ligar ao Gemini (rede). Confirma a ligação à internet e a chave.':/JSON|sem JSON|vazia/i.test(m)?'O Gemini respondeu num formato que a app não conseguiu ler. Tenta de novo.':'Não foi possível obter a análise.';
 function aiUI(){const ks=Object.keys(AIP),R=ks.filter(k=>aiR[k]);
  $('aiSt').textContent=ks.some(k=>AIP[k].k())?'Chave do Gemini pronta.':'Sem chave do Gemini: cola-a em ⚙ Fontes (fica lembrada neste browser) ou carrega o ficheiro JSON onde a guardaste.';
  if(!R.length){$('aiOut').innerHTML='';return}
@@ -1160,11 +1158,13 @@ $('tstb').onclick=testAll;
  if(m){a.man[m]=t.checked?1:0;if(t.checked)a[m]=a.e[m]}
  else if(k==='sig'){a.sig=t.value;a.man.sig=1}
  else if(k==='start'){a.start=/^\d{4}-\d{2}-\d{2}$/.test(t.value)?t.value:'';a.inv=vSolve(a).I??a.inv}
- else{let v=t.value===''?null:+t.value;const R={rsi:[0,100],f:[1,10],fb:[1,10],w:[0,100],tg:[0,100],ter:[0,100]};if(v!=null&&!isFinite(v))v=null;if(v!=null&&R[k])v=Math.min(Math.max(v,R[k][0]),R[k][1]);
+ else{let v=t.value===''?null:+t.value;const R={rsi:[0,100],f:[1,10],fb:[1,10],w:[0,100],tg:[0,100],ter:[0,100],mi:[0,1e9],mt:[0,1e9],lq:[-1e9,1e9],mp:[-100,1e5],mg:[-100,1e4]};if(v!=null&&!isFinite(v))v=null;if(v!=null&&R[k]){const v0=v;v=Math.min(Math.max(v,R[k][0]),R[k][1]);t._fix=v!==v0?v:null}
   if(['ter','mt','mi','lq','mp','mg'].includes(k))a[k]=v;else if(v==null&&['rsi','f','fb'].includes(k)){if(k!=='fb')a.man[k]=0}else a[k]=v||0;
   if(['mt','mi','lq','mp','mg'].includes(k))a.inv=vSolve(a).I??0;if((k==='rsi'||k==='f')&&v!=null)a.man[k]=1}
  m||k==='sig'?upd():updSoon()}));
-$('savings').addEventListener('input',e=>{const t=e.target;if(t.dataset.i!=null){S.savings[t.dataset.i][t.dataset.k]=Math.max(+t.value||0,0);updSoon()}});
+$('savings').addEventListener('input',e=>{const t=e.target;if(t.dataset.i!=null){const v0=+t.value||0,v=Math.min(Math.max(v0,0),t.dataset.k==='rate'?100:1e9);t._fix=v!==v0?v:null;S.savings[t.dataset.i][t.dataset.k]=v;updSoon()}});
+/* v87: ao sair de um campo com um número impossível, mostra o valor corrigido e explica */
+document.addEventListener('change',e=>{const t=e.target;if(!t||t._fix==null)return;const v=t._fix;t._fix=null;t.value=v;snack('Número corrigido para '+nf(v,v%1?2:0)+(v<=0?': este campo não aceita valores negativos.':': o valor que escreveste está fora dos limites deste campo.'))});
 const pendN=()=>S.assets.filter(a=>a.px!=null&&a.px!==!a.el).length;
 function pendUI(){const n=pendN(),b=$('redo');b.textContent=n?`Refazer cálculos (${n} ${n>1?'alterações':'alteração'})`:'Refazer cálculos';
  b.className='text-sm font-semibold px-3 py-1.5 rounded-lg border '+(n?'bg-amber-400 border-amber-400 text-slate-900':'bg-slate-700 border-slate-600 text-slate-200')}
@@ -1172,7 +1172,7 @@ $('plan').addEventListener('change',e=>{const t=e.target;if(t.dataset.x!=null){S
 $('redo').onclick=()=>{S.assets.forEach(a=>{if(a.px!=null){a.el=!a.px;delete a.px}});upd()};
 $('dcaB').addEventListener('input',e=>{const t=e.target;if(t.dataset.bk==null)return;const v=Math.min(Math.max(+t.value||0,0),1e6);if(v>0)S.dcaB[t.dataset.bk]=v;else delete S.dcaB[t.dataset.bk];S.dca=dcaSum();updSoon()});
 $('dcaMode').onchange=e=>{S.dcaMode=e.target.value;upd()};
-$('py').oninput=e=>{S.proj.years=Math.min(Math.max(+e.target.value||30,1),60);updSoon()};
+$('py').oninput=e=>{const t=e.target;if(t.value==='')return;const v0=Math.round(+t.value),v=Math.min(Math.max(isFinite(v0)?v0:30,1),60);t._fix=v!==+t.value?v:null;S.proj.years=v;updSoon()};
 $('pr').oninput=e=>{S.proj.manualRate=+e.target.value||0;updSoon()};
 $('ps').oninput=e=>{S.proj.spread=+e.target.value||0;updSoon()};
 $('pi').oninput=e=>{S.proj.infl=Math.max(+e.target.value||0,0);updSoon()};
@@ -1192,7 +1192,7 @@ function openSet(){$('gk').value=GK;$('ak').value=AK;$('gm').value=S.ai.gem;$('s
   <select data-i="${i}" data-s="prov" class="col-span-1">${PV.map(x=>`<option value="${x}" ${x===a.src.prov?'selected':''}>${pvN(x)}</option>`).join('')}</select>
   <input type="text" data-i="${i}" data-s="sym" value="${esc(a.src.sym)}" class="col-span-2"></div>`).join('');
  pstat();$('dlg').showModal()}
-const pstat=()=>{$('pst').innerHTML=Object.entries(P).map(([k,s])=>`<p>${k==='onvista'&&AK?'Alpha Vantage':k}: ${s.ok?'último sucesso '+hh(s.ok):'sem sucesso'} · intervalo ${S.settings.priceEverySec*s.m}s${s.err?' · <span class="text-amber-400">'+esc(s.err)+'</span>':''}</p>`).join('')+'<p id="ovRt"></p>';ovPx().then(px=>{const e=$('ovRt');if(e)e.innerHTML=(AK?'onvista (só de reserva; a Alpha Vantage é a fonte principal) · ':'onvista: ')+'pedidos '+(px?'<b class="text-emerald-400">pelo servidor local</b>':'diretos do browser')+(Date.now()<OVB?' · <span class="text-amber-400">em pausa até '+hh(OVB)+' (recusou pedidos)</span>':'')})};
+const pstat=()=>{$('pst').innerHTML=Object.entries(P).map(([k,s])=>`<p>${k==='onvista'&&AK?'Alpha Vantage':k}: ${s.ok?'último sucesso '+hh(s.ok):'sem sucesso'} · intervalo ${S.settings.priceEverySec*s.m}s${s.err?' · <span class="text-amber-400">'+esc(s.err)+'</span>':''}</p>`).join('')+(AK||Date.now()<OVB?'<p>'+(AK?'onvista: só de reserva (a Alpha Vantage é a fonte principal)':'onvista')+(Date.now()<OVB?' · <span class="text-amber-400">em pausa até '+hh(OVB)+' (recusou pedidos)</span>':'')+'</p>':'')};
 $('dlg').addEventListener('input',e=>{const t=e.target,id=t.id;
  if(id==='ivp')S.settings.priceEverySec=Math.max(+t.value||60,15);else if(id==='ivh')S.settings.historyEveryMin=Math.max(+t.value||30,1);
  else if(id==='gk'){GK=t.value.trim();lsSet(GK);aiUI()}else if(id==='ak'){AK=t.value.trim().replace(/[^\w.-]/g,'');akSet(AK);AVB=0;try{localStorage.removeItem(AVPK);localStorage.removeItem(AVXK)}catch(x){}Object.values(D).forEach(d=>{if(!d.loading&&!d.i)d.ht=null});Object.values(P).forEach(p=>p.next=0)}else if(id==='gm')S.ai.gem=clean(t.value).slice(0,80);else if(id==='svk')S.settings.saveKey=t.checked;dirtyUI()});
@@ -1206,18 +1206,42 @@ async function updAll(){const b=$('upAll');if(b.disabled)return;b.disabled=true;
 $('upAll').onclick=updAll;$('now').onclick=updAll;
 
 /* Persistência */
-/* v83: dados guardados no Firebase (Firestore), num documento privado da tua conta Google (utilizadores/<uid>), gravado sozinho 1,5 s depois de cada alteração */
-const EMAILS=['josepedrorocha@gmail.com'];
+/* v83: dados guardados no Firebase (Firestore), num documento privado da tua conta Google (utilizadores/<uid>), gravado sozinho 1,5 s depois de cada alteração.
+   v87: antes de gravar confirma se outro dispositivo gravou entretanto (pergunta o que fazer, em vez de apagar o trabalho do outro);
+   ao voltar à app, se a nuvem tem dados mais novos e aqui não há nada por guardar, carrega-os sozinha;
+   guarda dentro do mesmo documento uma cópia por mês (as 3 mais recentes), para recuperar se algo correr mal. */
+let DBC={},dbConf=0,dbAsking=0;
 function dbUI(){const e=$('dbSt');if(!e)return;e.innerHTML=!DBOK?(dbErr?`<span class="text-amber-400">⚠ ${esc(dbErr)}</span>`:'☁ A ligar…'):dbErr?`<span class="text-amber-400">⚠ ${esc(dbErr)}</span>`:dbBusy?'☁ A guardar…':isDirty()?'☁ Por guardar…':`<span class="text-emerald-400">☁ Guardado na nuvem${dbAt?' às '+hh(dbAt):''}</span>`}
-function dbSoon(){if(!DBR||!DBOK)return;clearTimeout(dbT);dbT=setTimeout(dbSave,1500)}
-function dbBody(){const o=accOut();if(S.settings.saveKey&&(GK||AK))o.keys={gem:GK,...(AK?{av:AK}:{})};return{s:JSON.stringify(o,SKIP),t:Date.now(),v:83}}
-async function dbSave(){if(!DBR||!DBOK)return false;clearTimeout(dbT);dbT=0;if(dbBusy){dbT=setTimeout(dbSave,800);return false}updFlush();
- const sn=snap(),body=dbBody();if(body.s.length>9e5){dbErr='Os dados ficaram grandes demais para a nuvem: faz uma cópia de segurança e apaga registos antigos';dbUI();return false}
- dbBusy=1;dbUI();
- try{await DBR.set(body);dbAt=body.t;dbErr='';ODIRTY=false;if(snap()===sn)SN=sn;else dbT=setTimeout(dbSave,1500);return true}
+function dbSoon(){if(!DBR||!DBOK||dbConf)return;clearTimeout(dbT);dbT=setTimeout(dbSave,1500)}
+function dbBody(){const o=accOut();if(S.settings.saveKey&&(GK||AK))o.keys={gem:GK,...(AK?{av:AK}:{})};return{s:JSON.stringify(o,SKIP),t:Date.now(),v:87,copias:DBC}}
+/* cópia do mês: os dados como estavam na nuvem antes da primeira gravação do mês; ficam as 3 mais recentes e só se couberem no documento */
+function dbCopy(cx){const m=caF(new Date()).slice(0,7);if(!cx||typeof cx.s!=='string'||DBC[m])return;const C={...DBC,[m]:{s:cx.s,t:+cx.t||Date.now()}};
+ const ks=Object.keys(C).sort().reverse().slice(0,3),n={};ks.forEach(k=>n[k]=C[k]);DBC=n}
+const dbSize=b=>b.s.length+Object.values(b.copias||{}).reduce((t,c)=>t+(c.s||'').length,0);
+async function dbConflict(cx){if(dbAsking)return;dbAsking=1;dbConf=1;dbErr='Há dados mais recentes na nuvem (outro dispositivo)';dbUI();
+ try{if(await dlgAsk(`Os dados na nuvem foram gravados noutro dispositivo às ${hh(+cx.t)}, depois de os abrires aqui. Usar os da nuvem? As alterações feitas aqui desde então perdem-se.`,0,'Usar os da nuvem')){
+   if(loadText(cx.s)){dbAt=+cx.t||0;DBC=cx.copias&&typeof cx.copias==='object'?cx.copias:{};ODIRTY=false;markSaved();dbConf=0;dbErr='';snack('Dados atualizados com os da nuvem.')}}
+  else if(await dlgAsk('Então substituir os dados da nuvem pelos deste dispositivo? O que foi feito no outro dispositivo perde-se.',0,'Substituir')){dbConf=0;dbErr='';dbAsking=0;await dbSave(true)}
+  else dbErr='Gravação parada: há dados mais recentes na nuvem. Carrega em Guardar Dados para decidir.'}
+ finally{dbAsking=0;dbUI()}}
+async function dbSave(force){if(!DBR||!DBOK)return false;clearTimeout(dbT);dbT=0;if(dbBusy){dbT=setTimeout(()=>dbSave(force),800);return false}updFlush();
+ dbBusy=1;dbUI();let cx=null;
+ try{try{const cur=await DBR.get({source:'server'});cx=cur.exists?cur.data():null}catch(e){if(e&&e.code==='permission-denied')throw e}
+  if(!force&&cx&&(+cx.t||0)!==dbAt){dbBusy=0;setTimeout(()=>dbConflict(cx),0);return false}
+  dbCopy(cx);const sn=snap();let body=dbBody();
+  while(dbSize(body)>9e5&&Object.keys(DBC).length){const k=Object.keys(DBC).sort()[0];delete DBC[k];body=dbBody()}
+  if(body.s.length>9e5){dbErr='Os dados ficaram grandes demais para a nuvem: faz uma cópia de segurança e apaga registos antigos';return false}
+  await DBR.set(body);dbAt=body.t;dbErr='';dbConf=0;ODIRTY=false;if(snap()===sn)SN=sn;else dbT=setTimeout(dbSave,1500);return true}
  catch(e){const c=e&&e.code;dbErr=c==='permission-denied'?'Esta conta Google não tem acesso aos dados':'Não consegui guardar ('+(c||'erro')+'): carrega em Guardar';if(c==='unavailable')dbT=setTimeout(dbSave,3000+Math.random()*3e3);return false}
  finally{dbBusy=0;const e=$('svDot');if(e)e.classList.toggle('hidden',!isDirty());dbUI()}}
 async function saveData(){if(DBR&&DBOK){if(await dbSave())snack('Guardado na nuvem.');return}say('Ainda não entraste com a tua conta Google, por isso não há onde guardar. Carrega em "Entrar com Google".')}
+/* recuperar uma cópia mensal */
+async function dbRestore(){if(!DBR||!DBOK)return say('Entra primeiro com a tua conta Google.');const ks=Object.keys(DBC).sort().reverse();
+ if(!ks.length)return say('Ainda não há cópias mensais na nuvem. A primeira é criada na primeira gravação de cada mês.');
+ const m=String(await dlgAsk(`Cópias mensais guardadas na nuvem: ${ks.map(k=>k+' ('+new Date(DBC[k].t).toLocaleDateString('pt-PT')+')').join(' · ')}. Escreve o mês da cópia a recuperar (por exemplo ${ks[0]}):`,1,'Recuperar')||'').trim();
+ if(!m)return;if(!DBC[m])return say(`Não há cópia de "${m}". Escreve um dos meses da lista, no formato AAAA-MM.`);
+ if(!await dlgAsk(`Substituir os dados atuais (as duas contas) pela cópia de ${m}? Antes disso, faz uma cópia de segurança com o botão ⬇ Cópia se quiseres guardar os atuais.`,0,'Substituir'))return;
+ if(loadText(DBC[m].s)){ODIRTY=true;dirtyUI();snack(`Cópia de ${m} recuperada. Fica guardada na nuvem dentro de segundos.`)}}
 const askImport=m=>bar(m,'📂 Importar JSON',()=>{hideBar();$('file').click()});
 function fbLogin(trocar){const p=new firebase.auth.GoogleAuthProvider();if(trocar)p.setCustomParameters({prompt:'select_account'});
  fbAuth.signInWithPopup(p).catch(e=>{const c=e&&e.code;if(c==='auth/popup-blocked'||c==='auth/operation-not-supported-in-this-environment')fbAuth.signInWithRedirect(p).catch(()=>{});
@@ -1226,18 +1250,22 @@ function fbLogin(trocar){const p=new firebase.auth.GoogleAuthProvider();if(troca
 const askLogin=m=>bar(m,'🔑 Entrar com Google',()=>{hideBar();fbLogin(true)});
 async function cloudLoad(u){DBR=firebase.firestore().doc('utilizadores/'+u.uid);DBOK=0;dbErr='';dbUI();let snp=null;
  for(let i=0;i<2&&!snp;i++){try{snp=await DBR.get()}catch(e){const c=e&&e.code;if(c==='unavailable'&&!i){await aiSleep(1500);continue}DBR=null;dbErr=c==='permission-denied'?'Esta conta Google não tem acesso aos dados':'Não consegui ler os dados ('+(c||'erro')+'): recarrega a página';dbUI();if(c==='permission-denied')askLogin(`A conta ${u.email||''} não tem acesso a esta app. Entra com a conta autorizada.`);return}}
- const x=snp&&snp.exists?snp.data():null;
- if(x&&typeof x.s==='string'){if(!loadText(x.s)){dbErr='Os dados guardados estão danificados: importa o teu ficheiro JSON';dbUI();return}dbAt=+x.t||0;DBOK=1;ODIRTY=false;markSaved();snack('Dados carregados da nuvem.')}
+ const x=snp&&snp.exists?snp.data():null;DBC=x&&x.copias&&typeof x.copias==='object'?x.copias:{};
+ if(x&&typeof x.s==='string'){if(!loadText(x.s)){dbErr='Os dados guardados estão danificados: importa o teu ficheiro JSON ou recupera uma cópia mensal (☁ Cópias)';DBOK=1;dbUI();return}dbAt=+x.t||0;DBOK=1;ODIRTY=false;markSaved();snack('Dados carregados da nuvem.')}
  else{DBOK=1;askImport('Ainda não há dados guardados na nuvem. Importa uma vez o teu ficheiro JSON (o que usavas no PC): a partir daí fica tudo guardado na tua conta e abre sozinho, no PC ou no telemóvel.')}
  dbUI()}
+/* ao voltar à app: se outro dispositivo gravou entretanto, carrega (ou pergunta, se aqui há alterações por guardar) */
+async function dbFresh(){if(!DBR||!DBOK||dbBusy||dbAsking)return;let cx=null;try{const c=await DBR.get({source:'server'});cx=c.exists?c.data():null}catch(e){return}
+ if(!cx||typeof cx.s!=='string'||(+cx.t||0)===dbAt)return;if(isDirty())return dbConflict(cx);
+ if(loadText(cx.s)){dbAt=+cx.t||0;DBC=cx.copias&&typeof cx.copias==='object'?cx.copias:{};ODIRTY=false;markSaved();dbUI();snack('Dados atualizados com os gravados noutro dispositivo.')}}
 function cloudBoot(){if(!window.firebase||!window.FIREBASE_CONFIG||window.FIREBASE_CONFIG==='COLAR_AQUI'){dbErr='Firebase indisponível';dbUI();return}
  try{firebase.initializeApp(window.FIREBASE_CONFIG)}catch(e){}fbAuth=firebase.auth();fbAuth.getRedirectResult().catch(()=>{});
  $('fbOut').onclick=()=>{if(isDirty())dbSave();fbAuth.signOut().then(()=>location.reload())};
+ /* quem tem acesso é decidido pelas regras do Firestore (não há emails no código) */
  fbAuth.onAuthStateChanged(u=>{$('fbOut').hidden=!u;if(u)$('fbOut').title='Sair de '+(u.email||'');
   if(!u){DBR=null;DBOK=0;dbErr='Sem sessão iniciada';dbUI();askLogin('Entra com a tua conta Google para abrires os teus dados (ficam guardados só para ti, no Firebase).');return}
-  if(!EMAILS.includes((u.email||'').toLowerCase())){DBR=null;DBOK=0;dbErr='Conta sem acesso';dbUI();askLogin(`A conta ${u.email||''} não tem acesso a esta app. Entra com a conta autorizada.`);return}
   hideBar();cloudLoad(u)})}
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&isDirty())dbSave()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(isDirty())dbSave()}else dbFresh()});
 if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 /* v67: cópia de segurança datada (as duas contas) e lembrete mensal no Resumo */
 const BKK='gestorAtivosPro.copia';
@@ -1251,7 +1279,7 @@ $('bkp').onclick=bkpData;document.addEventListener('click',e=>{if(e.target.close
 $('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;e.target.value='';let t;try{t=await f.text()}catch(x){return say('Erro ao ler o ficheiro.')}
  if(!DBR){say('Entra primeiro com a tua conta Google (botão "Entrar com Google"); depois importa o ficheiro.');return}
  if(DBOK&&dbAt&&!await dlgAsk(`Substituir os dados guardados na nuvem pelos do ficheiro "${f.name}"?`,0,'Substituir'))return;
- if(!loadText(t))return;hideBar();DBOK=1;dbErr='';if(await dbSave())snack(`"${f.name}" importado e guardado na nuvem.`)};
+ if(!loadText(t))return;hideBar();DBOK=1;dbErr='';dbConf=0;if(await dbSave(true))snack(`"${f.name}" importado e guardado na nuvem.`)};
 function loadText(txt){return accIn(txt)}
 function loadOne(txt){try{const d=JSON.parse(txt);if(!(d.assets&&d.savings)){say('Ficheiro inválido.');return false}
   const df=DEF();
@@ -1263,9 +1291,9 @@ function loadOne(txt){try{const d=JSON.parse(txt);if(!(d.assets&&d.savings)){say
   delete S.viv;
   {const c0=d.ca||{},cn=x=>x==null||x===''||!isFinite(+x)?null:+x,cd=x=>/^\d{4}-\d{2}-\d{2}$/.test(x||'')?x:'';S.ca={base:Math.min(Math.max(cn(c0.base)??2.35,0),2.5),baseE:Math.min(Math.max(cn(c0.baseE)??3.35,0),3.5),auto:c0.auto==null?true:!!c0.auto,eu:cn(c0.eu),euM:/^\d{4}-\d{2}$/.test(c0.euM||'')?c0.euM:'',items:(Array.isArray(c0.items)?c0.items:[]).slice(0,60).map(x=>({s:x.s==='E'?'E':'F',v:Math.max(cn(x.v)||0,0),d:cd(x.d),cur:cn(x.cur),fin:cn(x.fin),end:cd(x.end),...(x.ok?{ok:1}:{})}))};const ci=(S.savings||[]).find(x=>/certificados de aforro/i.test(x.n));if(!d.ca&&ci&&(+ci.bal)>0)S.ca.items.push({s:'F',v:+ci.bal,d:'',cur:+ci.bal,fin:null,end:''})}
   c=S.settings.priceEverySec;const N=(v,z=0)=>Number.isFinite(+v)&&v!==''&&v!=null?+v:z;
-  S.dca=Math.max(N(S.dca),0);S.dcaMode=['strat','dyn','cheap','reb'].includes(S.dcaMode)?S.dcaMode:'dyn';if(!d.m71)S.dcaMode='dyn';S.m71=1;{const b=d.dcaB;S.dcaB={};if(b&&typeof b==='object')Object.keys(b).slice(0,40).forEach(g=>{const v=N(b[g]);if(v>0)S.dcaB[clean(g).toLowerCase()]=Math.min(v,1e6)})}
+  S.dca=Math.max(N(S.dca),0);S.dcaMode=MODES.includes(d.dcaMode)?d.dcaMode:accMode(ACT);if(!d.m71)S.dcaMode='dyn';S.m71=1;{const b=d.dcaB;S.dcaB={};if(b&&typeof b==='object')Object.keys(b).slice(0,40).forEach(g=>{const v=N(b[g]);if(v>0)S.dcaB[clean(g).toLowerCase()]=Math.min(v,1e6)})}
   S.assets.forEach(a=>{['inv','qty','fixed','w','rsi'].forEach(k=>a[k]=Math.max(N(a[k]),0));a.fb=Math.min(Math.max(N(a.fb,6),1),10);a.f=Math.min(Math.max(N(a.f,a.fb),1),10);a.ter=a.ter==null?null:Math.max(N(a.ter),0);a.blk=a.blk==null?undefined:Math.min(Math.max(Math.round(N(a.blk)),0),5);a.sig=['COMPRA','NEUTRO','VENDA'].includes(a.sig)?a.sig:'NEUTRO';a.el=!!a.el;delete a.px;a.tg=Math.min(Math.max(N(a.tg),0),100);['rsi','sig','f'].forEach(k=>a.man[k]=a.man[k]?1:0)});
-  if(!(d.dcaB&&typeof d.dcaB==='object'))S.dcaB=dcaMig();S.assets.forEach(a=>{a.fixed=0;a.n=a.n.replace(/\s*\(fixo\)\s*$/i,'')});S.dca=dcaSum();
+  if(!(d.dcaB&&typeof d.dcaB==='object'))S.dcaB=dcaMig();S.assets.forEach(a=>{delete a.fixed;delete a.qty;a.n=a.n.replace(/\s*\(fixo\)\s*$/i,'')});S.dca=dcaSum();
   S.m81=d.m81;tgInit(S);S.savings=S.savings.map(x=>({n:clean(x.n),bal:Math.max(N(x.bal),0),rate:Math.max(N(x.rate),0)}));
   const pr={};Object.keys(df.proj.priors).forEach(k=>pr[k]=N(S.proj.priors[k],df.proj.priors[k]));S.proj.priors=pr;
   ['years','manualRate','spread','infl'].forEach(k=>S.proj[k]=N(S.proj[k],df.proj[k]));S.proj.years=Math.min(Math.max(Math.round(S.proj.years),1),60);S.proj.manualRate=Math.min(Math.max(S.proj.manualRate,0),30);S.proj.spread=Math.min(Math.max(S.proj.spread,0),10);S.proj.infl=Math.min(Math.max(S.proj.infl,0),20);S.dca=Math.min(S.dca,1e6);S.proj.mode=S.proj.mode==='manual'?'manual':'auto';{const w0=d.wd||{},cy=new Date().getFullYear(),n=(x,z)=>Number.isFinite(+x)&&x!==''&&x!=null?+x:z;S.wd={start:Math.min(Math.max(Math.round(n(w0.start,cy+20)),cy),cy+60),mode:['real','nominal','fixed'].includes(w0.mode)?w0.mode:'real',pct:Math.min(Math.max(n(w0.pct,4),0),30),tax:Math.min(Math.max(n(w0.tax,28),0),60),reserve:Math.min(Math.max(n(w0.reserve,0),0),1e9),noCrypto:w0.noCrypto==null?true:!!w0.noCrypto,noOff:!!w0.noOff}}
@@ -1305,11 +1333,7 @@ async function loadClick(){if(!FSA)return $('file').click();let h;
  if(FH){lnkUI();snack(`Dados carregados de "${h.name}". "Guardar Dados" grava na pasta "${FH.name}" com a data de hoje no nome.`);return}
  bar(`Dados carregados de "${esc(h.name)}". Para gravar sempre com a data no nome e abrir sozinho, escolhe a pasta onde guardas os ficheiros de dados (normalmente a deste ficheiro).`,'📁 Escolher a pasta',async()=>{if(await lnkPick(h))snack('Pasta escolhida: "Guardar Dados" cria um ficheiro com a data de hoje no nome.')})}
 async function lnkBoot(){if(!FSA)return;try{FH=await idb()}catch(e){FH=null}
- if(!FH){let old=null;try{old=await idb(0,0,'dados')}catch(e){}if(!old)return;LF=old;
-  bar(`Novidade: cada "Guardar Dados" passa a criar um ficheiro com a data no nome. Primeiro abre os teus dados de "${esc(old.name)}"; a seguir escolhe a pasta onde os guardas.`,'📂 Abrir os meus dados',async()=>{
-   try{if(await old.requestPermission({mode:'read'})!=='granted')return;hideBar();if(!loadText(await(await old.getFile()).text()))return;FN=old.name}
-   catch(e){return bar(`Não consegui abrir "${esc(old.name)}". Usa "Carregar Dados" para o escolher.`,'📂 Carregar Dados',()=>{hideBar();loadClick()})}
-   bar(`Dados carregados de "${esc(old.name)}". Agora escolhe a pasta onde guardas os ficheiros de dados (normalmente a mesma): a app passa a abrir sozinha o ficheiro mais recente dessa pasta.`,'📁 Escolher a pasta',async()=>{if(await lnkPick(old)){try{await idb('del',0,'dados')}catch(e){}snack('Pasta escolhida: "Guardar Dados" cria um ficheiro com a data de hoje no nome.')}})});return}
+ if(!FH)return;
  lnkUI();let st='prompt';try{st=await FH.queryPermission({mode:'readwrite'})}catch(e){}
  if(st==='granted'){try{await lnkRead()}catch(e){lnkLost(e)}return}
  bar(`Abrir os teus dados da pasta "${esc(FH.name)}"? O browser pede autorização: escolhe "Permitir em todas as visitas" (se aparecer) para não voltar a perguntar.`,'📂 Abrir os meus dados',async()=>{
@@ -1323,7 +1347,7 @@ const ACC=[{id:'',nm:'Pedro'},{id:'constanca',nm:'Constança'}],ACK='gestorAtivo
 let ACT=(()=>{let v='';try{v=localStorage.getItem(ACK)||''}catch(e){}return ACC.some(a=>a.id===v)?v:''})(),OTH={};
 function accNm(id=ACT){return(ACC.find(a=>a.id===id)||ACC[0]).nm}
 /* Conta nova: a da Constança começa com o FTSE All-World (VWCE) e o Core MSCI World (EUNL) */
-const accA=(n,s,sym,w)=>({n,t:'ETF',p:'XTB',s,inv:0,qty:0,el:true,fixed:0,fb:8,w,ter:null,src:{prov:'onvista',sym},man:{rsi:0,sig:0,f:0},rsi:50,sig:'NEUTRO',f:8});
+const accA=(n,s,sym,w)=>({n,t:'ETF',p:'XTB',s,inv:0,el:true,fb:8,w,ter:null,src:{prov:'onvista',sym},man:{rsi:0,sig:0,f:0},rsi:50,sig:'NEUTRO',f:8});
 function accDef(id){const d=DEF();if(id==='constanca'){d.assets=[accA('FTSE All-World ETF','XETR:VWCE','VWCE.DE',50),accA('Core MSCI World ETF','XETR:EUNL','EUNL.DE',50)];d.savings=d.savings.filter(x=>!/CGD|Trade Republic/.test(x.n));d.m67=1;d.m70=1;d.m71=1;d.m75=1;d.m76=1;d.dcaMode='cheap'}return d}
 /* v67: dados da Constança gravados antes: junta o Core MSCI World e tira as poupanças do Pedro (só as que estão a zero) */
 /* v70: os ETFs da Constança sem corretora passam para a XTB (uma vez) */
@@ -1367,7 +1391,7 @@ function secInit(){document.querySelectorAll('[data-sec]').forEach(s=>{let h=s.q
  const set=f=>{s.classList.toggle('fold',f);b.setAttribute('aria-expanded',String(!f));S.ui=S.ui||{};if(f)S.ui[s.dataset.sec]=1;else delete S.ui[s.dataset.sec]};
  b.onclick=()=>set(!s.classList.contains('fold'));t.style.cursor='pointer';t.onclick=b.onclick;h.prepend(b);s._fold=set})}
 const secApply=()=>document.querySelectorAll('[data-sec]').forEach(s=>s._fold&&s._fold(!!(S.ui&&S.ui[s.dataset.sec])));
-const boot=()=>{window.BOOT=1;try{perfChart()}catch(e){console.error(e)}secInit();GK=GK||lsGet();AK=AK||akGet();try{localStorage.removeItem('gestorAtivosPro.eodhdKey')}catch(e){}aiUI();build();secApply();markSaved();refresh().then(upd);sentiment();euribor();setInterval(()=>{sentiment();euribor()},6e4);newsUI();cloudBoot()};
+const boot=()=>{window.BOOT=1;{const v=$('appVer');if(v)v.textContent=VER+' online'}try{perfChart()}catch(e){console.error(e)}secInit();GK=GK||lsGet();AK=AK||akGet();aiUI();build();secApply();markSaved();refresh().then(upd);sentiment();euribor();setInterval(()=>{sentiment();euribor()},6e4);newsUI();cloudBoot()};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)c=0});
 addEventListener('beforeunload',e=>{updFlush();if(isDirty()){dbSave();e.preventDefault();e.returnValue=''}});
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&!e.altKey&&e.key.toLowerCase()==='s'){e.preventDefault();saveData()}});
